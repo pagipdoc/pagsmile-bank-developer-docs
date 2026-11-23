@@ -1,0 +1,57 @@
+---
+title: "Callbacks de status da conta"
+sidebarTitle: "Callbacks de status da conta"
+description: "Receba notificações do ciclo de vida das contas. Configure ACCOUNT STATUS UPDATE no nível USER/aplicação e acompanhe o encerramento independentemente da entrega do callback."
+keywords: ["ACCOUNT_CHANGE", "ACCOUNT STATUS UPDATE", "USER", "webhook"]
+---
+
+`ACCOUNT_CHANGE` informa mudanças reais no status da conta, incluindo encerramento por APIs Merchant ou por um administrador. Configure-o como assinatura USER/aplicação para que continue disponível após a desativação das credenciais e assinaturas exclusivas da conta.
+
+## Configurar o webhook
+
+No painel Banking, configure a assinatura no escopo do USER titular:
+
+1. Acesse **API Keys → User Level Credentials (OpenVA & Onboarding) → Webhooks** e selecione **Add Webhook**.
+2. Selecione o **App ID** da aplicação. Em **Event Type**, selecione **ACCOUNT STATUS UPDATE**, o nome de `ACCOUNT_CHANGE` exibido no painel.
+3. Informe sua **Callback URL** HTTPS, use **application/json** em **Content Type** e selecione **Confirm**. Confira se o webhook salvo está **Active**.
+
+<Frame caption="Configure ACCOUNT STATUS UPDATE na seção User Level Credentials">
+  <img src="/images/webhooks/account-status-update-setup.png" alt="Página API Keys do Pagsmile Banking destacando User Level Credentials, Add Webhook e o evento ACCOUNT STATUS UPDATE no diálogo de configuração" />
+</Frame>
+
+## Escopo da assinatura
+
+Mantenha a assinatura ACTIVE e sua credencial USER de assinatura válida. Encerrar uma conta preserva essa assinatura compartilhada e sua credencial.
+
+Use a configuração do painel para este evento do ciclo de vida. A [requisição v3 de assinatura](/pt-br/api-reference/webhooks/create-event-subscription) define os tipos aceitos separadamente; seus valores de eventos de transação e KYB não configuram `ACCOUNT_CHANGE`.
+
+## Interpretar mudanças de status
+
+Status da operação como CHECKING e WAITING não geram, por si só, um evento de mudança de status da conta. A entrega da notificação é independente do encerramento e da limpeza. Uma falha de entrega não reabre a conta nem transforma um encerramento concluído em falha.
+
+## Duplicidades e recuperação
+
+Trate notificações duplicadas e fora de ordem e [consulte a operação original](/pt-br/api-reference/accounts/close-account/get-closure-progress) para confirmar o encerramento. Se o callback não chegar, confira a assinatura USER/aplicação, seu status, URL e credencial antes de solicitar suporte.
+
+## Contrato do payload
+
+<Note>
+  Esta página documenta configuração, escopo da assinatura e comportamento do encerramento. Confirme com a Pagsmile o contrato do payload e da entrega de `ACCOUNT_CHANGE` implantado antes de depender de campos específicos ou regras de novas tentativas. Os schemas de callbacks de transação descrevem eventos separados de pagamento e devolução.
+</Note>
+
+## Relacionados
+
+<CardGroup cols={2}>
+  <Card title="Gestão de contas" icon="layer-group" href="/pt-br/api-reference/account-management/overview">
+    Encontre abertura, encerramento e notificações de status.
+  </Card>
+  <Card title="Andamento do encerramento" icon="clock" href="/pt-br/api-reference/accounts/close-account/get-closure-progress">
+    Confirme a operação original mesmo se o callback atrasar.
+  </Card>
+  <Card title="Callbacks KYB" icon="user-check" href="/pt-br/api-reference/onboarding/kyb-callbacks">
+    Receba resultados de conformidade na abertura de VA ou PA.
+  </Card>
+  <Card title="Visão geral de webhooks" icon="bell" href="/pt-br/api-reference/webhooks/overview">
+    Consulte escopos de assinatura e tratamento dos callbacks.
+  </Card>
+</CardGroup>

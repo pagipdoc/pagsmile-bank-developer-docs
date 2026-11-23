@@ -1,0 +1,57 @@
+---
+title: "Account status callbacks"
+sidebarTitle: "Account status callbacks"
+description: "Receive account lifecycle notifications. Configure ACCOUNT STATUS UPDATE at the USER/application level and track account closure independently of callback delivery."
+keywords: ["ACCOUNT_CHANGE", "ACCOUNT STATUS UPDATE", "USER", "webhook"]
+---
+
+`ACCOUNT_CHANGE` reports actual account-status changes, including closure initiated through Merchant APIs or by an administrator. Configure it as a USER/application-level subscription so it remains available after the account's own credentials and subscriptions are disabled.
+
+## Configure the webhook
+
+In the Banking dashboard, configure the subscription under the owning USER:
+
+1. Go to **API Keys → User Level Credentials (OpenVA & Onboarding) → Webhooks** and select **Add Webhook**.
+2. Select the application's **App ID**. Under **Event Type**, select **ACCOUNT STATUS UPDATE**, the dashboard label for `ACCOUNT_CHANGE`.
+3. Enter your HTTPS **Callback URL**, use **application/json** for **Content Type**, and select **Confirm**. Check that the saved webhook is **Active**.
+
+<Frame caption="Configure ACCOUNT STATUS UPDATE in the User Level Credentials section">
+  <img src="/images/webhooks/account-status-update-setup.png" alt="Pagsmile Banking API Keys page highlighting User Level Credentials, Add Webhook and the ACCOUNT STATUS UPDATE event in the configuration dialog" />
+</Frame>
+
+## Subscription scope
+
+Keep the subscription ACTIVE and its USER signing credential valid. Closing one account preserves this shared subscription and its signing credential.
+
+Use the dashboard configuration for this lifecycle event. The [v3 subscription request](/api-reference/webhooks/create-event-subscription) defines its supported event types separately; its transaction and KYB event values do not configure `ACCOUNT_CHANGE`.
+
+## Read account status changes
+
+Closure-operation states such as CHECKING and WAITING do not themselves trigger an account-status-change event. Notification delivery is independent of account closure and cleanup. A delivery failure does not reopen the account or make a completed closure fail.
+
+## Duplicates and recovery
+
+Handle duplicate and out-of-order notifications, and [query the original closure operation](/api-reference/accounts/close-account/get-closure-progress) when confirming a closure. If no callback arrives, check the USER/application subscription, activation status, callback URL and signing credential before requesting support.
+
+## Payload contract
+
+<Note>
+  This page documents configuration, subscription scope and closure behavior. Confirm the deployed `ACCOUNT_CHANGE` payload and delivery contract with Pagsmile before relying on event-specific fields or retry settings. The transaction callback schemas describe separate payment and refund events.
+</Note>
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Account management" icon="layer-group" href="/api-reference/account-management/overview">
+    Find account opening, closure and status notifications.
+  </Card>
+  <Card title="Closure progress" icon="clock" href="/api-reference/accounts/close-account/get-closure-progress">
+    Confirm the original operation even when a callback is delayed.
+  </Card>
+  <Card title="KYB callbacks" icon="user-check" href="/api-reference/onboarding/kyb-callbacks">
+    Receive compliance results when opening VA or PA accounts.
+  </Card>
+  <Card title="Webhooks overview" icon="bell" href="/api-reference/webhooks/overview">
+    Review subscription scopes and callback handling.
+  </Card>
+</CardGroup>

@@ -171,29 +171,36 @@
                 "pages": [
                   "api-reference/accounts/overview",
                   "api-reference/accounts/get-account-balance",
-                  "api-reference/accounts/get-account-statement",
+                  "api-reference/accounts/get-account-statement"
+                ],
+                "icon": "building-columns"
+              },
+              {
+                "group": "Account management",
+                "pages": [
+                  "api-reference/account-management/overview",
                   {
-                    "group": "Close account",
+                    "group": "Account opening",
+                    "pages": [
+                      "api-reference/onboarding/overview",
+                      "api-reference/onboarding/create-managed-account",
+                      "api-reference/onboarding/get-managed-account",
+                      "api-reference/onboarding/list-managed-accounts",
+                      "api-reference/onboarding/kyb-callbacks"
+                    ]
+                  },
+                  {
+                    "group": "Account closure",
                     "pages": [
                       "api-reference/accounts/close-account/overview",
                       "api-reference/accounts/close-account/check-eligibility",
                       "api-reference/accounts/close-account/close-account",
                       "api-reference/accounts/close-account/get-closure-progress"
                     ]
-                  }
+                  },
+                  "api-reference/account-management/account-status-callbacks"
                 ],
-                "icon": "building-columns"
-              },
-              {
-                "group": "Account opening",
-                "pages": [
-                  "api-reference/onboarding/overview",
-                  "api-reference/onboarding/create-managed-account",
-                  "api-reference/onboarding/get-managed-account",
-                  "api-reference/onboarding/list-managed-accounts",
-                  "api-reference/onboarding/kyb-callbacks"
-                ],
-                "icon": "user-plus"
+                "icon": "layer-group"
               },
               {
                 "group": "Payouts",
@@ -362,29 +369,36 @@
                 "pages": [
                   "pt-br/api-reference/accounts/overview",
                   "pt-br/api-reference/accounts/get-account-balance",
-                  "pt-br/api-reference/accounts/get-account-statement",
+                  "pt-br/api-reference/accounts/get-account-statement"
+                ],
+                "icon": "building-columns"
+              },
+              {
+                "group": "Gestão de contas",
+                "pages": [
+                  "pt-br/api-reference/account-management/overview",
                   {
-                    "group": "Encerrar conta",
+                    "group": "Abertura de contas",
+                    "pages": [
+                      "pt-br/api-reference/onboarding/overview",
+                      "pt-br/api-reference/onboarding/create-managed-account",
+                      "pt-br/api-reference/onboarding/get-managed-account",
+                      "pt-br/api-reference/onboarding/list-managed-accounts",
+                      "pt-br/api-reference/onboarding/kyb-callbacks"
+                    ]
+                  },
+                  {
+                    "group": "Encerramento de contas",
                     "pages": [
                       "pt-br/api-reference/accounts/close-account/overview",
                       "pt-br/api-reference/accounts/close-account/check-eligibility",
                       "pt-br/api-reference/accounts/close-account/close-account",
                       "pt-br/api-reference/accounts/close-account/get-closure-progress"
                     ]
-                  }
+                  },
+                  "pt-br/api-reference/account-management/account-status-callbacks"
                 ],
-                "icon": "building-columns"
-              },
-              {
-                "group": "Abertura de contas",
-                "pages": [
-                  "pt-br/api-reference/onboarding/overview",
-                  "pt-br/api-reference/onboarding/create-managed-account",
-                  "pt-br/api-reference/onboarding/get-managed-account",
-                  "pt-br/api-reference/onboarding/list-managed-accounts",
-                  "pt-br/api-reference/onboarding/kyb-callbacks"
-                ],
-                "icon": "user-plus"
+                "icon": "layer-group"
               },
               {
                 "group": "Pagamentos",

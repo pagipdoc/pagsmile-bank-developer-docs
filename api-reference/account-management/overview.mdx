@@ -1,0 +1,48 @@
+---
+title: "Account management"
+sidebarTitle: "Overview"
+description: "Open, query and close MOR, VA and PA managed accounts. Choose the right credentials and configure account status callbacks for the account lifecycle."
+keywords: ["account management", "account opening", "account closure", "ACCOUNT_CHANGE", "managed accounts"]
+---
+
+Manage the lifecycle of MOR, VA and PA accounts under the owning USER. Choose account opening, account closure or account status callbacks below.
+
+## Choose a workflow
+
+<CardGroup cols={3}>
+  <Card title="Account opening" icon="user-plus" href="/api-reference/onboarding/overview">
+    Prepare the paying account, create MOR, VA or PA, track KYB and confirm activation. Query one account or list the USER's accounts.
+  </Card>
+  <Card title="Account closure" icon="lock" href="/api-reference/accounts/close-account/overview">
+    Check eligibility, submit one idempotent closure request and query its progress through closure and cleanup.
+  </Card>
+  <Card title="Account status callbacks" icon="bell" href="/api-reference/account-management/account-status-callbacks">
+    Configure ACCOUNT STATUS UPDATE at the USER/application level. Receive lifecycle notifications independently of operation progress.
+  </Card>
+</CardGroup>
+
+## Fund the paying account before opening
+
+Follow **Pix keys → Pay-ins → Accounts and funds → Account management**. Under **Account opening**, create the managed account after confirming the fee configuration and sufficient available funds.
+
+MOR and VA charge the owning MA. PA charges its selected direct parent. Follow the [MA funding workflow](/api-reference/workflows#fund-the-ma-before-opening-managed-accounts) to prepare an ACTIVE Pix key, receive funds and verify the paying account's balance and statement.
+
+## Credentials and account selection
+
+| Operations | Credentials | Account selection |
+| --- | --- | --- |
+| Create, get or list managed accounts | USER | Omit `X-ISPB` and `X-Account-Number`. The owning USER determines the account scope. |
+| Closure precheck, close and progress query | ACCOUNT or USER | ACCOUNT uses its bound account. USER sends both account-target headers. The request's `account_number` must match the authorized target. |
+
+Configure KYB and account status notifications at the USER/application level. The guides explain each event's scope and configuration. Shared USER credentials can remain valid after an individual account closes, while cleanup deactivates that account's exclusive credentials.
+
+## Confirm each lifecycle result
+
+| Stage | What to confirm |
+| --- | --- |
+| Opening | Read current managed-account details and confirm ACTIVE status and bank account information before use. KYB approval alone does not prove activation. |
+| Closure precheck | Resolve eligibility reasons before submitting closure. A passing precheck reports the conditions at that time. |
+| Closure | Save the operation ID. CLOSED confirms account closure; COMPLETED also confirms cleanup. |
+| Notifications | Account status callbacks report actual lifecycle changes. Callback delivery is separate from closure progress; query the original operation to confirm its outcome. |
+
+For available funds and account movements, see [Accounts and funds](/api-reference/accounts/overview). For shared status values, see [Objects and enums](/api-reference/object-and-enums-references).

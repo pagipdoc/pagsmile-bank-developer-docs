@@ -39,10 +39,10 @@ Before opening managed accounts, [fund the existing MA and confirm the opening f
     Dynamic and static Pix QR codes and pay-in details.
   </Card>
   <Card title="Accounts and funds" icon="building-columns" href="/api-reference/accounts/overview">
-    Balance, statement entries and account closure.
+    Available balances and statement entries for reconciliation.
   </Card>
-  <Card title="Account opening" icon="user-plus" href="/api-reference/onboarding/overview">
-    Create and query MOR, VA and PA managed accounts.
+  <Card title="Account management" icon="layer-group" href="/api-reference/account-management/overview">
+    Open, query and close managed accounts and receive status callbacks.
   </Card>
   <Card title="Payouts" icon="paper-plane" href="/api-reference/payout/overview">
     Pix by key, QR code or bank details, TED and internal transfers.
@@ -60,10 +60,10 @@ Before opening managed accounts, [fund the existing MA and confirm the opening f
 
 <Accordion title="How the products connect" icon="diagram-project">
 
-Account opening creates managed accounts under an existing MA. An account receives pay-ins, sends payouts, owns Pix keys and has statements.
+Account management covers opening, status changes and closure of managed accounts under an existing MA. An account receives pay-ins, sends payouts, owns Pix keys and has statements.
 
 <Tree>
-  <Tree.Folder name="Account opening" defaultOpen>
+  <Tree.Folder name="Account management" defaultOpen>
     <Tree.Folder name="Account" defaultOpen>
       <Tree.Folder name="Pay-ins" defaultOpen>
         <Tree.File name="Refunds" />
@@ -72,6 +72,8 @@ Account opening creates managed accounts under an existing MA. An account receiv
       <Tree.File name="Payouts" />
       <Tree.File name="Pix keys" />
       <Tree.File name="Statements" />
+      <Tree.File name="Account closure" />
+      <Tree.File name="Account status callbacks" />
     </Tree.Folder>
   </Tree.Folder>
 </Tree>

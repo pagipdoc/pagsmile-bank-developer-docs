@@ -38,6 +38,8 @@ The target account and required parent accounts must be ACTIVE or CLOSED. INACTI
 
 This query can retrieve an existing operation for an authorized master account. New merchant closure requests still exclude master accounts (`MA_MOR`).
 
+Closing one account does not revoke shared USER/application access to other authorized accounts. The dashboard retains permitted historical account and transaction views. That history access does not make every v3 endpoint available for CLOSED accounts; this page documents the authorization for the closure-progress query.
+
 ## Query the original operation
 
 Use the account number and operation ID saved from [Close account](/api-reference/accounts/close-account/close-account). The operation must belong to that account.
@@ -57,13 +59,27 @@ Check `data.operation.status` separately from `account_status`. A successful que
 | `5` COMPLETED | Closure and cleanup finished | Operation finished | Keep the final record |
 | `6` REJECTED | Eligibility blocks closure | No closure by this operation | Check current account state |
 
-Follow `next_action`. CONTACT_OPERATIONS takes precedence when a MANUAL reason exists; RESOLVE_AND_REAPPLY applies to REJECTED, and NONE applies to COMPLETED.
+Follow `next_action` before deciding to wait, contact support or reapply.
+
+| `next_action` | What to do |
+| --- | --- |
+| `0` UNSPECIFIED | No usable recommendation; inspect the operation and contact support if needed. |
+| `1` WAIT_SYSTEM | Wait for the original operation's server-side processing, then query it again. |
+| `2` RESOLVE_AND_REAPPLY | Resolve the rejection reasons and reapply only after confirming the account is still ACTIVE and eligible. |
+| `3` CONTACT_OPERATIONS | Contact Pagsmile Support for manual review. |
+| `4` NONE | No further closure action is required; the operation is COMPLETED. |
+
+CONTACT_OPERATIONS takes precedence when a MANUAL reason exists. Otherwise REJECTED recommends RESOLVE_AND_REAPPLY, COMPLETED recommends NONE, and processing recommends WAIT_SYSTEM.
 
 REJECTED describes this operation, not the current account state. Read `account_status`; another operation may already have closed the account.
 
 Reapply with a new idempotency key only if the account remains ACTIVE and eligible after you resolve the reasons.
 
 For a running operation, WAIT_SYSTEM tells you to wait for server processing. `next_retry_at` records its scheduled time, not a retry performed by this page.
+
+There is no fixed completion deadline or meaningful percentage for this workflow. Show the returned step, reasons and latest check time. `next_retry_at = 0` does not prove completion, and repeating the query does not schedule a retry.
+
+An absent or delayed [account status notification](/api-reference/account-management/account-status-callbacks) does not change the recorded closure outcome. Continue querying the saved operation rather than submitting another closure request to obtain a callback.
 
 An empty `reasons` list, zero `count` or zero timestamp alone does not prove completion. Current checks do not populate record IDs in `references`.
 

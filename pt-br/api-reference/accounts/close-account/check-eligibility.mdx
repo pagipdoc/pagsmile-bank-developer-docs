@@ -1,6 +1,6 @@
 ---
 title: "Verificar elegibilidade para encerramento da conta"
-sidebarTitle: "Verificar elegibilidade"
+sidebarTitle: "Pré-verificação"
 description: "Verifique a elegibilidade atual para encerrar a conta sem criar uma operação. Retorna impedimentos, motivos de espera e indicação de exclusão de chaves Pix."
 openapi: "openapi/pt-br.json POST /v3/bank_account/close/precheck"
 keywords: ["/v3/bank_account/close/precheck", "encerramento de conta", "elegibilidade", "andamento"]
@@ -34,6 +34,8 @@ O corpo não seleciona outro ISPB. A credencial e os cabeçalhos da conta-alvo d
 
 Novos encerramentos por solicitação do comerciante aceitam contas gerenciadas MOR, VA e PA com status bancário `1` (ACTIVE), não contas master (`MA_MOR`).
 
+Contas INACTIVE, BLOCKED ou em outro estado diferente de ACTIVE exigem análise do Suporte Pagsmile. Saldo zero não elimina a restrição de tipo ou status da conta.
+
 ## O que impede o encerramento
 
 Resolva os motivos retornados antes de solicitar o encerramento. As verificações de elegibilidade abrangem estas condições:
@@ -55,6 +57,8 @@ Resolva os motivos retornados antes de solicitar o encerramento. As verificaçõ
 
 O saldo total, o saldo disponível e os fundos bloqueados devem estar zerados. Uma verificação com falha ou sem confirmação não comprova saldo zero.
 
+Liquidações pendentes e obrigações MED, de infração ou de devolução não resolvidas podem impedir o encerramento mesmo com saldo atual zero. Encerre as contas filhas separadamente; este endpoint não encerra as filhas da conta superior.
+
 Conta não aceita, status inválido ou encerramento em andamento geram um motivo impeditivo antes das demais verificações. A autenticação pode recusar o acesso antes disso.
 
 ## Chaves Pix ativas
@@ -63,11 +67,21 @@ Com `auto_delete_active_pix_keys` igual a `false`, chaves ativas impedem a elegi
 
 A pré-verificação não exclui chaves nem salva essa autorização. Envie a opção novamente em [Encerrar conta](/pt-br/api-reference/accounts/close-account/close-account).
 
+Definir a opção como `true` não dispensa verificações de titularidade, estado da conta, saldo ou obrigações de negócio.
+
 ## Interpretar o resultado
 
 Quando `code` é `200`, leia `data.eligibility.eligible`. O resultado `false` indica falta de elegibilidade, não falha na requisição HTTP.
 
-Use `kind` de cada motivo para distinguir condições BLOCKING, WAITING, RETRYABLE e MANUAL. Uma verificação indisponível exige nova verificação ou análise da equipe de operações.
+Use `kind` de cada motivo para escolher o próximo passo. Uma verificação indisponível exige nova verificação ou análise da equipe de operações.
+
+| `kind` | Significado | O que fazer |
+| --- | --- | --- |
+| `0` UNSPECIFIED | Sem categoria utilizável | Leia o motivo e contate o suporte se ele continuar indefinido. |
+| `1` WAITING | Obrigações existentes ou verificações pendentes | Aguarde o resultado e consulte a elegibilidade novamente. |
+| `2` BLOCKING | Uma condição de encerramento não foi atendida | Resolva a condição antes de solicitar o encerramento. |
+| `3` RETRYABLE | A verificação pode ser repetida | Repita a pré-verificação com uma nova assinatura. |
+| `4` MANUAL | Exige análise da equipe de operações | Contate o Suporte Pagsmile. |
 
 O campo `count` pode ser um indicador, não uma quantidade de registros. Zero não indica aprovação; a resposta mantém `references` como `null`.
 

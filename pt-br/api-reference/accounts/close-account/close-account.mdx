@@ -81,7 +81,11 @@ REJECTED remove a restrição temporária desta operação sem alterar o status 
 
 CLOSED confirma o encerramento da conta; COMPLETED também confirma a limpeza. A limpeza encerra a identidade gerenciada, atualiza a conta padrão, retira chaves Pix e zera os limites ativos da conta.
 
-Ela também remove configurações de tarifas e desativa assinaturas de webhooks e credenciais da conta. Falhas na limpeza não reabrem a conta.
+Ela também remove configurações de tarifas, desativa assinaturas de webhooks pertencentes à conta e revoga credenciais vinculadas exclusivamente a ela. Falhas na limpeza não reabrem a conta.
+
+Credenciais USER/aplicação e acesso de equipe compartilhados continuam válidos para outras contas autorizadas. Assinaturas `ACCOUNT_CHANGE` no nível de usuário são preservadas para notificações do ciclo de vida. Encerrar esta conta não revoga o acesso compartilhado do usuário a todas as contas.
+
+Registros históricos da conta, transações e casos são mantidos sob as permissões existentes. A conta encerrada não pode ser reativada nem definida como conta padrão de pagamento. Consulte [Acesso e registros após o encerramento](/pt-br/api-reference/accounts/close-account/overview#acesso-e-registros-após-o-encerramento) e [Notificações de status da conta](/pt-br/api-reference/accounts/close-account/overview#notificações-de-status-da-conta).
 
 Erros de negócio retornam HTTP 200 com `data` igual a `null`. Informe o cabeçalho de resposta `xxx-log-id` ao entrar em contato com o suporte.
 

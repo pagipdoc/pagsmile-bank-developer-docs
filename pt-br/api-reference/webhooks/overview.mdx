@@ -42,7 +42,7 @@ Uma assinatura de eventos associa um tipo de evento, uma URL de callback e uma c
   </Tab>
 </Tabs>
 
-A API aceita os seguintes números em `event_type`. Os corpos dos callbacks usam nomes de enums de transação, não esses números de assinatura de eventos.
+Os endpoints v3 de assinaturas aceitam os seguintes números em `event_type`. Os corpos dos callbacks usam nomes de enums de transação, não esses números de assinatura de eventos.
 
 | `event_type` | Evento | Referência do corpo |
 | --- | --- | --- |
@@ -54,6 +54,12 @@ A API aceita os seguintes números em `event_type`. Os corpos dos callbacks usam
 | `6` MASTER_ACCOUNT_KYB | KYB de conta master | O guia de contas gerenciadas não cobre este contrato de payload. Solicite-o à Pagsmile. |
 
 `0` significa UNSPECIFIED e não é aceito ao criar uma assinatura de eventos. Em transações, consulte `payment_method` para identificar o meio de pagamento.
+
+## Notificações do ciclo de vida da conta
+
+`ACCOUNT_CHANGE` informa mudanças reais no status da conta. Configure uma assinatura USER/aplicação usando **ACCOUNT STATUS UPDATE** no painel Banking. A assinatura compartilhada e sua credencial continuam disponíveis após o encerramento de uma conta individual.
+
+Consulte [Callbacks de status da conta](/pt-br/api-reference/account-management/account-status-callbacks) em **Gestão de contas** para as etapas, a captura de tela, orientações de entrega e observações sobre o contrato do payload.
 
 ## Gerenciar assinaturas de eventos
 

@@ -40,6 +40,10 @@ Pagamentos, devoluções, disputas, aberturas de conta e cobranças de tarifas e
 
 O saldo total, o saldo disponível e os fundos bloqueados devem estar zerados. O encerramento verifica esses fundos; não transfere o saldo restante para você.
 
+Encerre as contas filhas separadamente antes de encerrar a conta superior. Cada filha precisa passar por suas próprias verificações. Saldo zero, isoladamente, não basta enquanto houver caso MED, infração, bloqueio ou liquidação pendente que impeça o encerramento.
+
+O autoatendimento exige status ACTIVE mesmo após zerar os fundos. Contate o Suporte Pagsmile para uma conta BLOCKED, INACTIVE ou em outro estado não elegível; zerar o saldo não autoriza o encerramento por autoatendimento.
+
 ## Status do encerramento
 
 ```mermaid
@@ -81,6 +85,32 @@ Após CLOSED, a limpeza encerra a identidade gerenciada, atualiza a conta padrã
 
 Ela também desativa assinaturas de webhooks da conta e credenciais ACCOUNT. Falhas na limpeza não reabrem a conta; aguarde COMPLETED para confirmar a conclusão de todo o processamento.
 
+## Acesso e registros após o encerramento
+
+O encerramento se aplica à conta selecionada. Ele não exclui registros históricos da conta, transações, MED/infrações ou auditoria.
+
+| Recurso | Após o encerramento |
+| --- | --- |
+| Pagamentos e configuração da conta | Novas operações financeiras e alterações de configuração continuam bloqueadas. Uma conta CLOSED não pode ser reativada nem selecionada como nova conta padrão de pagamento. |
+| Credenciais e webhooks exclusivos da conta | A limpeza revoga as credenciais vinculadas exclusivamente à conta encerrada e desativa suas assinaturas. |
+| Credenciais USER/aplicação e acesso de equipe compartilhados | O acesso compartilhado é preservado para outras contas autorizadas. Encerrar uma conta não revoga todo o acesso do usuário ou da equipe. |
+| Histórico no painel | Listas de contas e consultas de transações/detalhes permitidas mantêm a conta encerrada e seus registros, conforme as permissões de titular e equipe existentes. |
+| Andamento do encerramento | Use o ID salvo com credenciais USER autorizadas após a desativação de credenciais ACCOUNT. Siga as [regras de autorização da consulta de andamento](/pt-br/api-reference/accounts/close-account/get-closure-progress#antes-de-chamar). |
+
+O acesso ao histórico no painel não concede acesso a todo endpoint v3 para uma conta CLOSED. Siga as regras de estado e titularidade de cada endpoint.
+
+## Notificações de status da conta
+
+Configure a assinatura `ACCOUNT_CHANGE` no nível de usuário/aplicação antes do encerramento se precisar de notificações do ciclo de vida. Consulte [Notificações do ciclo de vida da conta](/pt-br/api-reference/account-management/account-status-callbacks) para configuração no painel e escopo da assinatura.
+
+CHECKING, WAITING e outras atualizações da operação não significam, por si só, mudança no status bancário. Confirme o encerramento pela operação original. Entrega e novas tentativas do callback são independentes do encerramento e da limpeza; atraso ou falha de entrega não reabre a conta nem exige outra solicitação de encerramento.
+
+## Liquidações e avisos MED tardios
+
+O encerramento não apaga uma liquidação bancária anterior. Se um pagamento for informado após o encerramento, preserve os IDs originais da transação e da liquidação e contate o Suporte Pagsmile para conciliação e eventual devolução. CLOSED não comprova que o banco deixou de movimentar os recursos. Não crie outro pagamento para resolver um resultado desconhecido.
+
+Notificações MED ou de infração sobre transações históricas ainda podem exigir análise de operações após o encerramento. Preserve os registros do caso e de auditoria e contate o suporte. Encerrar a conta não cancela um caso, libera uma restrição registrada nem liquida uma obrigação de recuperação.
+
 ## Novas tentativas e acesso após o encerramento
 
 Mantenha a chave de idempotência e a intenção original após um timeout. Se guardou o ID da operação, consulte-o; caso contrário, reenvie a solicitação original.
@@ -92,6 +122,8 @@ Confira `account_status` na resposta de andamento. Solicite novamente com uma no
 Use credenciais USER autorizadas para consultar após a desativação das credenciais ACCOUNT. Consultas históricas ainda exigem o mesmo titular e vínculos bancários válidos.
 
 Resultados JSON de negócio retornam HTTP 200. Leia `code` antes da elegibilidade ou do status da operação e informe `xxx-log-id` ao suporte.
+
+Se o andamento não mudar, use `current_step`, `reasons`, `checked_at` e `next_action` para decidir o próximo passo. Não há prazo fixo para aguardar negócios existentes ou limpeza. Um callback ausente ou timestamp antigo não justifica uma segunda operação de encerramento.
 
 ## Relacionados
 

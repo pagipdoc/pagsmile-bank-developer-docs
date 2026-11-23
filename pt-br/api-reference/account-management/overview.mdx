@@ -1,0 +1,48 @@
+---
+title: "Gestão de contas"
+sidebarTitle: "Visão geral"
+description: "Abra, consulte e encerre contas gerenciadas MOR, VA e PA. Escolha as credenciais corretas e configure callbacks de status para o ciclo de vida da conta."
+keywords: ["gestão de contas", "abertura de conta", "encerramento de conta", "ACCOUNT_CHANGE", "contas gerenciadas"]
+---
+
+Gerencie o ciclo de vida de contas MOR, VA e PA vinculadas ao USER titular. Escolha abaixo abertura de contas, encerramento de contas ou callbacks de status.
+
+## Escolher um fluxo
+
+<CardGroup cols={3}>
+  <Card title="Abertura de contas" icon="user-plus" href="/pt-br/api-reference/onboarding/overview">
+    Prepare a conta pagadora, crie MOR, VA ou PA, acompanhe KYB e confirme a ativação. Consulte uma conta ou liste as contas do USER.
+  </Card>
+  <Card title="Encerramento de contas" icon="lock" href="/pt-br/api-reference/accounts/close-account/overview">
+    Verifique a elegibilidade, envie uma solicitação idempotente e consulte o andamento até o encerramento e a limpeza.
+  </Card>
+  <Card title="Callbacks de status da conta" icon="bell" href="/pt-br/api-reference/account-management/account-status-callbacks">
+    Configure ACCOUNT STATUS UPDATE no nível USER/aplicação. Receba notificações do ciclo de vida independentemente do andamento da operação.
+  </Card>
+</CardGroup>
+
+## Adicionar saldo à conta pagadora antes da abertura
+
+Siga **Chaves Pix → Recebimentos → Contas e saldos → Gestão de contas**. Em **Abertura de contas**, crie a conta gerenciada após confirmar a configuração da tarifa e saldo disponível suficiente.
+
+MOR e VA cobram da MA titular. PA cobra da conta superior direta selecionada. Siga o [fluxo para adicionar saldo à MA](/pt-br/api-reference/workflows#adicionar-saldo-à-ma-antes-de-abrir-contas-gerenciadas) para preparar uma chave Pix ACTIVE, receber recursos e verificar o saldo e o extrato da conta pagadora.
+
+## Credenciais e seleção da conta
+
+| Operações | Credenciais | Seleção da conta |
+| --- | --- | --- |
+| Criar, consultar ou listar contas gerenciadas | USER | Omita `X-ISPB` e `X-Account-Number`. O USER titular determina o escopo da conta. |
+| Pré-verificação, encerramento e consulta de andamento | ACCOUNT ou USER | ACCOUNT usa sua conta vinculada. USER envia os dois cabeçalhos de seleção. O `account_number` da requisição deve corresponder à conta autorizada. |
+
+Configure notificações KYB e de status da conta no nível USER/aplicação. Os guias explicam o escopo e a configuração de cada evento. Credenciais USER compartilhadas podem continuar válidas após o encerramento de uma conta individual; a limpeza desativa as credenciais exclusivas dessa conta.
+
+## Confirmar cada resultado do ciclo de vida
+
+| Etapa | O que confirmar |
+| --- | --- |
+| Abertura | Consulte os detalhes atuais e confirme status ACTIVE e dados bancários antes do uso. A aprovação KYB, isoladamente, não comprova a ativação. |
+| Pré-verificação | Resolva os motivos de inelegibilidade antes de solicitar o encerramento. A aprovação da pré-verificação descreve as condições naquele momento. |
+| Encerramento | Salve o ID da operação. CLOSED confirma o encerramento da conta; COMPLETED também confirma a limpeza. |
+| Notificações | Callbacks de status informam mudanças reais no ciclo de vida. A entrega é independente do andamento; consulte a operação original para confirmar o resultado. |
+
+Para saldo disponível e movimentações, consulte [Contas e saldos](/pt-br/api-reference/accounts/overview). Para valores de status compartilhados, consulte [Objetos e enums](/pt-br/api-reference/object-and-enums-references).

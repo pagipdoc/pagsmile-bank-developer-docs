@@ -1,6 +1,6 @@
 ---
 title: "Check account closure eligibility"
-sidebarTitle: "Check eligibility"
+sidebarTitle: "Check closure eligibility"
 description: "Check current account closure eligibility without creating an operation. Returns blockers, waiting reasons and whether active Pix keys need deletion."
 openapi: "openapi/en.json POST /v3/bank_account/close/precheck"
 keywords: ["/v3/bank_account/close/precheck", "account closure", "eligibility", "closure progress"]
@@ -34,6 +34,8 @@ The body selects no separate ISPB. Your credential and account-target headers de
 
 New merchant closures support managed MOR, VA and PA accounts whose bank account status is `1` (ACTIVE), not master accounts (`MA_MOR`).
 
+INACTIVE, BLOCKED or other non-ACTIVE accounts require Pagsmile Support review. A zero balance does not override the account-type or status restriction.
+
 ## What prevents closure
 
 Resolve the returned reasons before you submit a closure request. Eligibility checks cover these conditions:
@@ -55,6 +57,8 @@ Resolve the returned reasons before you submit a closure request. Eligibility ch
 
 Total balance, available funds and frozen funds must all be zero. A failed or unconfirmed check does not establish a zero balance.
 
+Pending settlements and unresolved MED, infraction or return obligations can block closure even when the current balance is zero. Close open child accounts separately; this endpoint does not close a parent's children for you.
+
 An unsupported account, invalid account status or running closure returns a blocking reason before the remaining checks run. Authentication can reject access first.
 
 ## Active Pix keys
@@ -63,11 +67,21 @@ With `auto_delete_active_pix_keys` set to `false`, active keys block eligibility
 
 The precheck neither deletes keys nor saves that authorization. Send the option again in [Close account](/api-reference/accounts/close-account/close-account).
 
+Setting the option to `true` does not waive ownership, account-state, balance or business-obligation checks.
+
 ## Read the result
 
 When `code` is `200`, read `data.eligibility.eligible`. A result of `false` is an eligibility result, not a failed HTTP request.
 
-Use each reason's `kind` to distinguish BLOCKING, WAITING, RETRYABLE and MANUAL conditions. An unavailable check requires another check or operations review.
+Use each reason's `kind` to choose the next step. An unavailable check requires another check or operations review.
+
+| `kind` | Meaning | What to do |
+| --- | --- | --- |
+| `0` UNSPECIFIED | No usable reason category | Inspect the reason and contact support if it remains unclear. |
+| `1` WAITING | Existing obligations or checks are pending | Wait for their result and check eligibility again. |
+| `2` BLOCKING | A closure condition is unmet | Resolve the condition before submitting closure. |
+| `3` RETRYABLE | The check can be retried | Repeat the precheck with a fresh signature. |
+| `4` MANUAL | Operations review is required | Contact Pagsmile Support. |
 
 A reason's `count` can be an indicator rather than a record total. Zero does not mean approval; the response leaves `references` as `null`.
 

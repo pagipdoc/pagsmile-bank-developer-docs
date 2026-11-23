@@ -1,6 +1,6 @@
 ---
 title: "Consultar andamento do encerramento da conta"
-sidebarTitle: "Andamento"
+sidebarTitle: "Andamento do encerramento"
 description: "Consulte a operação original de encerramento, com status, motivos e próxima ação. A consulta somente leitura não executa o encerramento nem tenta novamente."
 openapi: "openapi/pt-br.json POST /v3/bank_account/close/query"
 keywords: ["/v3/bank_account/close/query", "encerramento de conta", "elegibilidade", "andamento"]
@@ -38,6 +38,8 @@ A conta-alvo e as contas superiores necessárias devem estar ACTIVE ou CLOSED. C
 
 Esta consulta pode retornar uma operação existente de uma conta master autorizada. Novas solicitações do comerciante continuam sem aceitar contas master (`MA_MOR`).
 
+Encerrar uma conta não revoga o acesso USER/aplicação compartilhado a outras contas autorizadas. O painel mantém as consultas históricas de contas e transações permitidas. Esse acesso não torna todo endpoint v3 disponível para contas CLOSED; esta página documenta a autorização da consulta de andamento.
+
 ## Consultar a operação original
 
 Use o número da conta e o ID da operação salvos em [Encerrar conta](/pt-br/api-reference/accounts/close-account/close-account). A operação deve pertencer àquela conta.
@@ -57,13 +59,27 @@ Avalie `data.operation.status` separadamente de `account_status`. Uma consulta b
 | `5` COMPLETED | Encerramento e limpeza concluídos | Operação concluída | Guarde o registro final |
 | `6` REJECTED | Elegibilidade impede encerramento | Esta operação não encerrou a conta | Confira o status da conta |
 
-Siga `next_action`. CONTACT_OPERATIONS tem precedência quando há um motivo MANUAL; RESOLVE_AND_REAPPLY se aplica a REJECTED, e NONE se aplica a COMPLETED.
+Siga `next_action` antes de decidir entre aguardar, contatar o suporte ou solicitar novamente.
+
+| `next_action` | O que fazer |
+| --- | --- |
+| `0` UNSPECIFIED | Sem recomendação utilizável; consulte a operação e contate o suporte se necessário. |
+| `1` WAIT_SYSTEM | Aguarde o processamento da operação original no servidor e consulte novamente. |
+| `2` RESOLVE_AND_REAPPLY | Resolva os motivos da rejeição e solicite novamente somente após confirmar que a conta permanece ACTIVE e elegível. |
+| `3` CONTACT_OPERATIONS | Contate o Suporte Pagsmile para análise manual. |
+| `4` NONE | Nenhuma ação adicional de encerramento é necessária; a operação está COMPLETED. |
+
+CONTACT_OPERATIONS tem precedência quando há um motivo MANUAL. Nos demais casos, REJECTED recomenda RESOLVE_AND_REAPPLY, COMPLETED recomenda NONE e o processamento recomenda WAIT_SYSTEM.
 
 REJECTED descreve esta operação, não o status atual da conta. Leia `account_status`; outra operação pode já ter encerrado a conta.
 
 Solicite novamente com outra chave de idempotência somente se a conta permanecer ACTIVE e elegível após você resolver os motivos.
 
 Durante o processamento, WAIT_SYSTEM orienta você a aguardar o servidor. `next_retry_at` informa o horário agendado, não uma nova tentativa executada por esta página.
+
+Este fluxo não tem prazo fixo de conclusão nem percentual significativo de progresso. Exiba a etapa, os motivos e o horário da última verificação retornados. `next_retry_at = 0` não comprova conclusão, e repetir a consulta não agenda outra tentativa.
+
+Uma [notificação de status da conta](/pt-br/api-reference/account-management/account-status-callbacks) ausente ou atrasada não altera o resultado registrado. Continue consultando a operação salva em vez de enviar outro encerramento para obter um callback.
 
 Lista `reasons` vazia, `count` zero ou timestamp zero não comprovam conclusão isoladamente. As verificações atuais não preenchem IDs de registros em `references`.
 

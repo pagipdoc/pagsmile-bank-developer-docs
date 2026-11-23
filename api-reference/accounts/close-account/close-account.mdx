@@ -81,7 +81,11 @@ REJECTED releases this operation's temporary closure restriction without changin
 
 CLOSED confirms account closure, while COMPLETED also confirms cleanup. Cleanup closes the managed identity, updates default-account selection, retires Pix keys and sets active account limits to zero.
 
-It also removes account fee configurations, deactivates account webhook subscriptions and account credentials. Cleanup failures do not reopen the account.
+It also removes account fee configurations, deactivates account-owned webhook subscriptions and revokes credentials bound exclusively to that account. Cleanup failures do not reopen the account.
+
+Shared USER/application credentials and team access remain valid for other authorized accounts. User-level `ACCOUNT_CHANGE` subscriptions are preserved for lifecycle notifications. Closing this account does not revoke a shared user's access to every account.
+
+Historical account, transaction and case records are retained under existing permissions. The closed account cannot be reactivated or made the default payment account. See [Access and records after closure](/api-reference/accounts/close-account/overview#access-and-records-after-closure) and [Account status notifications](/api-reference/accounts/close-account/overview#account-status-notifications).
 
 Business errors return HTTP 200 with `data` equal to `null`. Include the `xxx-log-id` response header when you contact support.
 

@@ -40,6 +40,10 @@ Existing payments, refunds, disputes, account openings and fee collections can d
 
 The total balance, available funds and frozen funds must all be zero. Closure checks those funds; it does not transfer a remaining balance for you.
 
+Close open child accounts separately before closing their parent. Each child must pass its own checks. A zero balance alone is insufficient while a MED case, infraction, hold or pending settlement still blocks closure.
+
+Self-service closure requires ACTIVE status even after funds have been cleared. Contact Pagsmile Support for a BLOCKED, INACTIVE or other ineligible account; clearing its balance does not authorize self-service closure.
+
 ## Closure states
 
 ```mermaid
@@ -81,6 +85,32 @@ After CLOSED, cleanup closes the managed identity, updates default-account selec
 
 It also deactivates account webhook subscriptions and ACCOUNT credentials. Cleanup failures do not reopen the account; wait for COMPLETED to confirm all processing finished.
 
+## Access and records after closure
+
+Closure applies to the selected account. It does not delete historical account, transaction, MED/infraction or audit records.
+
+| Resource | After closure |
+| --- | --- |
+| Payments and account configuration | New funds-moving operations and configuration writes remain blocked. A CLOSED account cannot be reactivated or selected as a new default payment account. |
+| Account-owned credentials and webhooks | Cleanup revokes credentials bound exclusively to the closed account and disables that account's subscriptions. |
+| Shared USER/application credentials and team access | Shared access is preserved for other authorized accounts. Closing one account does not revoke all of the user's or team's access. |
+| Dashboard history | Account lists and permitted transaction/detail views retain the closed account and its records, subject to existing owner and team permissions. |
+| Closure progress | Use the saved operation ID with authorized USER credentials after ACCOUNT credentials are deactivated. Follow the [progress-query authorization rules](/api-reference/accounts/close-account/get-closure-progress#before-you-call). |
+
+Dashboard history access does not grant access to every v3 endpoint for a CLOSED account. Follow each endpoint's account-state and ownership rules.
+
+## Account status notifications
+
+Configure the user/application-level `ACCOUNT_CHANGE` subscription before closure if you need lifecycle notifications. See [Account lifecycle notifications](/api-reference/account-management/account-status-callbacks) for dashboard setup and subscription scope.
+
+CHECKING, WAITING and other closure-operation updates do not, by themselves, mean the bank account status changed. Confirm closure through the original operation. Callback delivery and retries are separate from closure and cleanup; a delayed or failed delivery does not reopen the account or require a new closure request.
+
+## Late settlement and MED notices
+
+Closure does not erase an earlier bank settlement. If a payment is reported after closure, preserve the original transaction and settlement identifiers and contact Pagsmile Support for reconciliation and any required return. Do not treat CLOSED as proof that the bank never moved funds, or create a replacement payment to resolve an unknown result.
+
+MED or infraction notifications about historical transactions can still require operations review after closure. Retain the case and audit evidence and contact support. Closing an account does not cancel a case, release a recorded restriction or settle a recovery obligation.
+
 ## Retries and access after closure
 
 Keep the idempotency key and original intent after a timeout. If you saved the operation ID, query it; otherwise resend the original closure request.
@@ -92,6 +122,8 @@ Check `account_status` in the progress response. Reapply with a new idempotency 
 Use authorized USER credentials to query after ACCOUNT credentials are deactivated. Historical queries still require the same owner and valid account bindings.
 
 All JSON business results return HTTP 200. Read `code` first, then the eligibility or operation status, and include `xxx-log-id` when contacting support.
+
+If progress stays unchanged, use `current_step`, `reasons`, `checked_at` and `next_action` to decide what to do. Waiting for existing business or cleanup has no fixed completion time. A missing callback or an old timestamp does not justify submitting a second closure operation.
 
 ## Related
 

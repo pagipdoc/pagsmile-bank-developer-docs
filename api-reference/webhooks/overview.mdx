@@ -42,7 +42,7 @@ A subscription associates an event type, callback URL and signing credential wit
   </Tab>
 </Tabs>
 
-The API accepts these numeric `event_type` values. Callback payloads use named transaction enums, not these numeric subscription values.
+The v3 subscription endpoints accept these numeric `event_type` values. Callback payloads use named transaction enums, not these numeric subscription values.
 
 | `event_type` | Event | Payload reference |
 | --- | --- | --- |
@@ -54,6 +54,12 @@ The API accepts these numeric `event_type` values. Callback payloads use named t
 | `6` MASTER_ACCOUNT_KYB | Master-account KYB | The managed-account guide does not cover this payload contract. Obtain it from Pagsmile. |
 
 `0` means UNSPECIFIED and is not accepted when you create a subscription. For transactions, inspect `payment_method` to identify the payment rail.
+
+## Account lifecycle notifications
+
+`ACCOUNT_CHANGE` reports actual account-status changes. Configure it as a USER/application-level subscription using **ACCOUNT STATUS UPDATE** in the Banking dashboard. The shared subscription and signing credential remain available after an individual account closes.
+
+See [Account status callbacks](/api-reference/account-management/account-status-callbacks) under **Account management** for the configuration steps, screenshot, delivery guidance and payload-contract notes.
 
 ## Manage subscriptions
 
