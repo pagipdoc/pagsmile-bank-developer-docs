@@ -53,7 +53,7 @@ Sign the retry with a fresh nonce and timestamp. A matching retry reuses an alre
 
 ## Choose an account model
 
-The request and response examples show a minimal MOR opening, a CNPJ VA with hosted verification, and PA hosted verification for both CPF (KYC) and CNPJ (KYB). Replace the example references, applicant data, return URL and parent account details with values for your environment.
+The request and response examples cover MOR, hosted verification, and VA and PA openings with an existing AiPrise profile. Replace the sample references, applicant data, profile IDs, return URLs and parent account details with values for your environment.
 
 <View title="MOR">
 
@@ -109,7 +109,7 @@ For VA and PA, basic applicant details belong in `compliance_payload` in all thr
 | --- | --- |
 | HOSTED_LINK (`1`) | Applicant details and `return_url`. Direct the applicant to the returned `verification_url`. |
 | API_BODY (`2`) | Applicant details and the KYC or KYB payload that Pagsmile submits to the compliance provider. |
-| PROVIDER_SESSION (`3`) | Applicant details and existing verification IDs |
+| PROVIDER_SESSION (`3`) | Applicant details and an existing AiPrise profile ID. |
 
 With HOSTED_LINK, `return_url` is a top-level field and cannot be blank.
 
@@ -117,9 +117,56 @@ With API_BODY, CPF requires `user_data`; CNPJ requires `business_data`. Required
 
 Follow the applicable verification template for additional answers, dates and file content. Passing initial field validation does not mean the verification is approved.
 
-With PROVIDER_SESSION, send a nonblank `provider_session_info.provider_session_id`. A profile or case ID alone is insufficient. These identifiers are ignored in the other modes.
-
 Only API_BODY accepts a nonempty `client_reference_data` array. Keep it inside `compliance_payload`, not at the top level.
+
+### Reuse an AiPrise profile
+
+For VA or PA with an existing AiPrise profile, set `compliance_mode` to `3` and send the applicant's profile ID in `provider_session_info.provider_profile_id`. Use a profile from the same environment and send the corresponding `document_type`, `tax_id` and `legal_name` in `compliance_payload`. For PA, also send both fields in `linked_account`.
+
+Copy the request for your account model and replace the sample values with values from your environment.
+
+<CodeGroup>
+
+```json VA (CNPJ)
+{
+  "reference_id": "va-profile-example-001",
+  "model": 2,
+  "compliance_mode": 3,
+  "trading_name": "Empresa Exemplo VA",
+  "compliance_payload": {
+    "document_type": 2,
+    "tax_id": "12345678000195",
+    "legal_name": "Empresa Exemplo Ltda."
+  },
+  "provider_session_info": {
+    "provider_profile_id": "00000000-0000-4000-8000-000000000031"
+  }
+}
+```
+
+```json PA (CNPJ)
+{
+  "reference_id": "pa-profile-example-001",
+  "model": 3,
+  "compliance_mode": 3,
+  "compliance_payload": {
+    "document_type": 2,
+    "tax_id": "12345678000276",
+    "legal_name": "Empresa Exemplo PA Ltda."
+  },
+  "provider_session_info": {
+    "provider_profile_id": "00000000-0000-4000-8000-000000000032"
+  },
+  "linked_account": {
+    "ispb": "12345678",
+    "account_number": "00000001"
+  }
+}
+```
+
+</CodeGroup>
+
+The API retrieves the current AiPrise decision. An empty `verification_url` is expected in this flow. Check `data.status` and query the account for its details. The opening fee can already have been charged when the API returns `code: 200` with `status: 1` (PENDING) or `status: 5` (REJECTED).
 
 ## Read the result
 
@@ -141,7 +188,9 @@ Save `data.reference_id` and [query the account](/api-reference/onboarding/get-m
 
 ## Retries and duplicates
 
-For VA and PA, business code `504` means the compliance submission status is uncertain and no account-opening fee was charged. Retry with the same `reference_id` and unchanged request body.
+For VA and PA, business code `504` means the compliance submission status is uncertain and no account-opening fee was charged. For a technical retry, keep the same `reference_id` and request body.
+
+For opening with an AiPrise profile, check that the profile ID exists in the current environment. If the lookup failed because the ID was wrong and the request has no bound profile, correct the ID and retry with the same `reference_id`. Keep any profile already bound to the request.
 
 Business code `400` with this exact `message` identifies a rejected compliance submission: `Compliance submission was rejected. The account creation fee was not charged. Correct the request and retry with a new reference_id.` Correct the submission data and retry with a new `reference_id`; no account-opening fee was charged.
 

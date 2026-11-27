@@ -1103,6 +1103,43 @@
                       "account_number": "00000001"
                     }
                   }
+                },
+                "vaAiPriseProfile": {
+                  "summary": "VA with an AiPrise profile (CNPJ)",
+                  "value": {
+                    "reference_id": "va-profile-example-001",
+                    "model": 2,
+                    "compliance_mode": 3,
+                    "trading_name": "Empresa Exemplo VA",
+                    "compliance_payload": {
+                      "document_type": 2,
+                      "tax_id": "12345678000195",
+                      "legal_name": "Empresa Exemplo Ltda."
+                    },
+                    "provider_session_info": {
+                      "provider_profile_id": "00000000-0000-4000-8000-000000000031"
+                    }
+                  }
+                },
+                "paAiPriseProfile": {
+                  "summary": "PA with an AiPrise profile (CNPJ)",
+                  "value": {
+                    "reference_id": "pa-profile-example-001",
+                    "model": 3,
+                    "compliance_mode": 3,
+                    "compliance_payload": {
+                      "document_type": 2,
+                      "tax_id": "12345678000276",
+                      "legal_name": "Empresa Exemplo PA Ltda."
+                    },
+                    "provider_session_info": {
+                      "provider_profile_id": "00000000-0000-4000-8000-000000000032"
+                    },
+                    "linked_account": {
+                      "ispb": "12345678",
+                      "account_number": "00000001"
+                    }
+                  }
                 }
               }
             }
@@ -1195,6 +1232,38 @@
                         "result": null
                       },
                     "time": 1788835346391
+                    }
+                  },
+                  "vaAiPriseProfile": {
+                    "summary": "VA active after AiPrise profile verification",
+                    "value": {
+                      "code": 200,
+                      "message": "success",
+                      "data": {
+                        "reference_id": "va-profile-example-001",
+                        "model": 2,
+                        "status": 2,
+                        "verification_url": "",
+                        "error": null,
+                        "result": null
+                      },
+                      "time": 1795708800000
+                    }
+                  },
+                  "paAiPriseProfile": {
+                    "summary": "PA active after AiPrise profile verification",
+                    "value": {
+                      "code": 200,
+                      "message": "success",
+                      "data": {
+                        "reference_id": "pa-profile-example-001",
+                        "model": 3,
+                        "status": 2,
+                        "verification_url": "",
+                        "error": null,
+                        "result": null
+                      },
+                      "time": 1795708800000
                     }
                   },
                   "paParentMissing": {
@@ -8957,17 +9026,10 @@
       "CreateManagedAccountSessionInfo": {
         "type": "object",
         "properties": {
-          "provider_session_id": {
-            "type": "string",
-            "description": "Existing verification session ID. Required and nonblank for PROVIDER_SESSION; a profile or case ID alone is insufficient."
-          },
           "provider_profile_id": {
             "type": "string",
-            "description": "Existing verification profile ID."
-          },
-          "provider_case_id": {
-            "type": "string",
-            "description": "Existing verification case ID."
+            "description": "The applicant's existing AiPrise profile ID. Send a nonblank value when reusing the profile.",
+            "example": "00000000-0000-4000-8000-000000000031"
           }
         }
       },
@@ -9072,7 +9134,7 @@
           },
           "provider_session_info": {
             "type": "object",
-            "description": "Existing verification identifiers. Required for PROVIDER_SESSION, including a nonblank `provider_session_id`. Ignored in other modes.",
+            "description": "To use an existing AiPrise profile in PROVIDER_SESSION (3), send a nonblank `provider_profile_id` in this object.",
             "$ref": "#/components/schemas/CreateManagedAccountSessionInfo"
           }
         },
@@ -9133,7 +9195,7 @@
           },
           "provider_session_info": {
             "type": "object",
-            "description": "Existing verification identifiers. Required for PROVIDER_SESSION, including a nonblank `provider_session_id`. Ignored in other modes.",
+            "description": "To use an existing AiPrise profile in PROVIDER_SESSION (3), send a nonblank `provider_profile_id` in this object.",
             "$ref": "#/components/schemas/CreateManagedAccountSessionInfo"
           },
           "linked_account": {

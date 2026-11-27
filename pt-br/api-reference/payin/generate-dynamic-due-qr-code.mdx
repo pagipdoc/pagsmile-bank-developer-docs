@@ -30,6 +30,8 @@ Para aceitar pagamentos após o vencimento, envie `days_after_due` como uma stri
 | `fine` | Multa por atraso. |
 | `interest` | Juros por atraso. |
 
+Consulte os valores de modalidade aceitos em [Enums das condições de pagamento do COBV](/pt-br/api-reference/object-and-enums-references#qr-code-pix-com-vencimento-cobv).
+
 Omita os ajustes que você não usar e envie valores como strings decimais positivas. Para desconto com data limite, use de uma a três datas distintas até o vencimento, com valores de desconto menores nas datas posteriores. Para desconto por dia de antecipação, use `daily_value`.
 
 Para as regras de cálculo do valor a pagar, consulte o [Manual de Padrões para Iniciação do Pix do Banco Central do Brasil, Anexo III, seção 4](https://www.bcb.gov.br/content/estabilidadefinanceira/pix/Regulamento_Pix/II_ManualdePadroesparaIniciacaodoPix.pdf#page=73).

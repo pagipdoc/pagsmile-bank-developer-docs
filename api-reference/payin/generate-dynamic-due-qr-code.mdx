@@ -30,6 +30,8 @@ To accept payment after the due date, send `days_after_due` as a string from `"1
 | `fine` | Late-payment fine. |
 | `interest` | Late-payment interest. |
 
+See the supported method values in [COBV payment condition enums](/api-reference/object-and-enums-references#due-date-pix-qr-code-cobv).
+
 Omit unused adjustments and use positive decimal strings for the adjustments you send. For deadline discounts, use one to three distinct dates on or before the charge due date, with lower discount values on later dates. For a per-day discount, use `daily_value`.
 
 For the rules used to calculate the payable amount, see the [Banco Central do Brasil Pix Initiation Standards Manual, Annex III, Section 4](https://www.bcb.gov.br/content/estabilidadefinanceira/pix/Regulamento_Pix/II_ManualdePadroesparaIniciacaodoPix.pdf#page=73).

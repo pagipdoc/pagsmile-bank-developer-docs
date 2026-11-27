@@ -53,6 +53,8 @@ Assine cada nova tentativa com nonce e timestamp novos. Uma tentativa correspond
 
 ## Escolher um modelo de conta
 
+Os exemplos cobrem MOR, verificação hospedada e abertura de VA e PA com um perfil AiPrise existente. Substitua as referências, os dados do solicitante, os IDs de perfil, as URLs de retorno e os dados da conta superior pelos valores do seu ambiente.
+
 <View title="MOR">
 
 ### Regras da MOR
@@ -103,7 +105,7 @@ Para VA e PA, os dados básicos do solicitante ficam em `compliance_payload` nos
 | --- | --- |
 | HOSTED_LINK (`1`) | Dados do solicitante e `return_url` |
 | API_BODY (`2`) | Dados do solicitante e da verificação detalhada |
-| PROVIDER_SESSION (`3`) | Dados do solicitante e IDs de verificação existentes |
+| PROVIDER_SESSION (`3`) | Dados do solicitante e ID de um perfil AiPrise existente |
 
 Com HOSTED_LINK, `return_url` fica no nível superior do corpo e não pode ficar em branco. Use a `verification_url` retornada para concluir o envio de dados pelo link.
 
@@ -111,9 +113,56 @@ Com API_BODY, CPF exige `user_data`; CNPJ exige `business_data`. Os campos pesso
 
 Siga o modelo de verificação utilizado para respostas adicionais, datas e conteúdo dos arquivos. Passar pela validação inicial dos campos não significa aprovação da verificação.
 
-Com PROVIDER_SESSION, envie um `provider_session_info.provider_session_id` não vazio. Um ID de perfil ou caso, isoladamente, não basta. Esses identificadores são ignorados nos outros modos.
-
 Somente API_BODY aceita um array não vazio em `client_reference_data`. Mantenha-o dentro de `compliance_payload`, não no nível superior.
+
+### Reutilizar um perfil AiPrise
+
+Para abrir uma VA ou PA com um perfil AiPrise existente, defina `compliance_mode` como `3` e envie o ID do perfil do solicitante em `provider_session_info.provider_profile_id`. Use um perfil do mesmo ambiente e envie `document_type`, `tax_id` e `legal_name` correspondentes em `compliance_payload`. Para PA, envie também os dois campos de `linked_account`.
+
+Copie a requisição do seu modelo de conta e substitua os valores de exemplo pelos do seu ambiente.
+
+<CodeGroup>
+
+```json VA (CNPJ)
+{
+  "reference_id": "va-profile-example-001",
+  "model": 2,
+  "compliance_mode": 3,
+  "trading_name": "Empresa Exemplo VA",
+  "compliance_payload": {
+    "document_type": 2,
+    "tax_id": "12345678000195",
+    "legal_name": "Empresa Exemplo Ltda."
+  },
+  "provider_session_info": {
+    "provider_profile_id": "00000000-0000-4000-8000-000000000031"
+  }
+}
+```
+
+```json PA (CNPJ)
+{
+  "reference_id": "pa-profile-example-001",
+  "model": 3,
+  "compliance_mode": 3,
+  "compliance_payload": {
+    "document_type": 2,
+    "tax_id": "12345678000276",
+    "legal_name": "Empresa Exemplo PA Ltda."
+  },
+  "provider_session_info": {
+    "provider_profile_id": "00000000-0000-4000-8000-000000000032"
+  },
+  "linked_account": {
+    "ispb": "12345678",
+    "account_number": "00000001"
+  }
+}
+```
+
+</CodeGroup>
+
+A API consulta a decisão atual na AiPrise. Uma `verification_url` vazia é esperada nesse fluxo. Confira `data.status` e consulte os dados da conta. A tarifa de abertura já pode ter sido cobrada quando a API retorna `code: 200` com `status: 1` (PENDING) ou `status: 5` (REJECTED).
 
 ## Tarifas de abertura
 
@@ -147,7 +196,9 @@ Salve `data.reference_id` e [consulte a conta](/pt-br/api-reference/onboarding/g
 
 ## Repetições e duplicidades
 
-Para VA e PA, o código de negócio `504` indica que o resultado do envio de conformidade é incerto, sem cobrança da tarifa de abertura. Repita com o mesmo `reference_id` e sem alterar o corpo da requisição.
+Para VA e PA, o código de negócio `504` indica que o resultado do envio de conformidade é incerto, sem cobrança da tarifa de abertura. Para uma nova tentativa técnica, mantenha o mesmo `reference_id` e o corpo da requisição.
+
+Na abertura com um perfil AiPrise, confirme se o ID do perfil existe no ambiente atual. Se a consulta falhou por um ID incorreto e a solicitação ainda não tem um perfil vinculado, corrija o ID e tente novamente com o mesmo `reference_id`. Mantenha o perfil se ele já estiver vinculado à solicitação.
 
 O código de negócio `400` com esta `message` exata identifica um envio de conformidade recusado: `Compliance submission was rejected. The account creation fee was not charged. Correct the request and retry with a new reference_id.` Corrija os dados enviados e repita com um novo `reference_id`; a tarifa de abertura não foi cobrada.
 
