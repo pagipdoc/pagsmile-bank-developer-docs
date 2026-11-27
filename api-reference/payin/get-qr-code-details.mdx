@@ -28,7 +28,7 @@ Look up a Pix QR code you generated and check its order reference. A successful 
   </Tab>
 </Tabs>
 
-Use `data.qr_code_id` from [static](/api-reference/payin/generate-static-qr-code) or [dynamic QR code generation](/api-reference/payin/generate-dynamic-qr-code). Copy the ID unchanged, without surrounding whitespace.
+Use `data.qr_code_id` from [static](/api-reference/payin/generate-static-qr-code), [immediate dynamic](/api-reference/payin/generate-dynamic-qr-code) or [due-date dynamic QR code generation](/api-reference/payin/generate-dynamic-due-qr-code). Copy the ID unchanged, without surrounding whitespace.
 
 The QR code must belong to the selected account. An unknown ID or an account mismatch returns `4004004` with `QR code not found`.
 

@@ -1,8 +1,8 @@
 ---
 title: "Visão geral dos recebimentos Pix"
 sidebarTitle: "Visão geral"
-description: "Receba Pix por QR Code dinâmico, estático ou chave vinculada à conta. Acompanhe callbacks, consulte os pagamentos e concilie cada recebimento com o extrato."
-keywords: ["recebimento Pix", "QR Code dinâmico", "QR Code estático", "conciliação"]
+description: "Receba Pix por QR Code ou chave vinculada à conta. Escolha um QR Code para pagamento imediato, estático ou com vencimento e concilie os recebimentos com o extrato."
+keywords: ["recebimento Pix", "QR Code dinâmico", "QR Code estático", "COBV", "conciliação"]
 ---
 
 Receba Pix na sua conta por QR Code ou chave Pix ACTIVE. Confirme cada pagamento separadamente; gerar um QR Code não comprova o recebimento.
@@ -10,8 +10,8 @@ Receba Pix na sua conta por QR Code ou chave Pix ACTIVE. Confirme cada pagamento
 ## Como funciona um recebimento Pix
 
 <Steps>
-  <Step title="Gerar QR Code dinâmico ou estático">
-    Você solicita um QR Code dinâmico ou estático à Pagsmile Open API.
+  <Step title="Gerar um QR Code Pix">
+    Você solicita à Pagsmile Open API um QR Code dinâmico para pagamento imediato, estático ou dinâmico com vencimento.
   </Step>
   <Step title="Payload de pagamento e `qr_code_id`">
     A Pagsmile Open API retorna o payload de pagamento e o `qr_code_id` para você.
@@ -45,6 +45,7 @@ Processe o [callback de recebimento](/pt-br/api-reference/payin/callbacks) e con
 | --- | --- | --- |
 | QR Code dinâmico | Valor obrigatório em BRL | Prazo em segundos; padrão `7200` |
 | QR Code estático | Sem valor fixo | Não configurada por este endpoint |
+| [QR Code dinâmico com vencimento](/pt-br/api-reference/payin/generate-dynamic-due-qr-code) | Valor nominal obrigatório em BRL, com ajustes opcionais | Data de vencimento e prazo adicional opcional |
 | Chave Pix | Pagador informa os dados do pagamento | Sem requisição de geração |
 
 Na geração dinâmica, você pode incluir os dados do pagador quando `payer_verify` é `true`. Informe nome e documento juntos ou omita ambos.
@@ -55,12 +56,13 @@ Para pagamento direto por chave, compartilhe uma chave ACTIVE da sua conta receb
 
 ## Operações da API
 
-Os quatro endpoints usam `POST` com corpo JSON.
+Estes endpoints usam `POST` com corpo JSON.
 
 | Endpoint | O que faz |
 | --- | --- |
 | [Gerar QR Code dinâmico](/pt-br/api-reference/payin/generate-dynamic-qr-code) | Cria um QR Code com valor e prazo de validade. |
 | [Gerar QR Code estático](/pt-br/api-reference/payin/generate-static-qr-code) | Cria um QR Code reutilizável sem valor fixo. |
+| [Gerar QR Code dinâmico com vencimento](/pt-br/api-reference/payin/generate-dynamic-due-qr-code) | Cria uma cobrança Pix (COBV) com desconto, abatimento, multa ou juros opcionais. |
 | [Consultar detalhes do QR Code](/pt-br/api-reference/payin/get-qr-code-details) | Consulta o QR Code e o pagamento associado mais recente. |
 | [Consultar detalhes da transação](/pt-br/api-reference/payin/get-transaction-details) | Consulta um recebimento individual. |
 

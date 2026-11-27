@@ -7,6 +7,12 @@ rss: true
 
 Esta página lista as alterações da documentação, das mais recentes para as mais antigas. Cada entrada diz quem é afetado e se você precisa mudar a sua integração. As correções do pacote original de documentos estão listadas campo a campo em [Correções do documento de origem](/pt-br/source-corrections).
 
+<Update label="2026-11-27" tags={["Novos recursos"]}>
+  ## QR Codes Pix dinâmicos com vencimento
+
+  A [referência de recebimentos](/pt-br/api-reference/payin/generate-dynamic-due-qr-code) agora documenta como criar uma cobrança COBV e configurar o prazo de pagamento, desconto, abatimento, multa e juros. Use este endpoint quando sua integração precisar de uma data de vencimento ou de condições de pagamento.
+</Update>
+
 <Update label="2026-11-11" tags={["Melhorias"]}>
   ## O Playground da API envia as requisições do seu navegador
   O Playground da API agora envia as requisições diretamente do seu navegador para a API. Antes desta mudança, ele as enviava pelo proxy da Mintlify. A Mintlify não publica os endereços IP de saída desse proxy. Nos nossos testes, requisições seguidas saíram de endereços diferentes. Por isso, não era possível incluí-los na lista de IPs permitidos de forma confiável. Isso afeta quem testa requisições no Playground da API.

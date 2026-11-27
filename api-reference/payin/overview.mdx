@@ -1,8 +1,8 @@
 ---
 title: "Pix pay-in overview"
 sidebarTitle: "Overview"
-description: "Receive Pix through dynamic or static QR codes and account keys. Follow callbacks, query payment details and reconcile each receipt with your statement."
-keywords: ["Pix pay-in", "dynamic QR code", "static QR code", "incoming payments"]
+description: "Receive Pix through QR codes or account keys. Choose an immediate, static or due-date QR code and reconcile each receipt with your statement."
+keywords: ["Pix pay-in", "dynamic QR code", "static QR code", "COBV", "incoming payments"]
 ---
 
 Receive Pix into your account through a QR code or an ACTIVE Pix key. Confirm each payment separately; generating a QR code does not confirm funds received.
@@ -10,8 +10,8 @@ Receive Pix into your account through a QR code or an ACTIVE Pix key. Confirm ea
 ## How a Pix pay-in works
 
 <Steps>
-  <Step title="Generate dynamic or static QR code">
-    You request a dynamic or static QR code from Pagsmile Open API.
+  <Step title="Generate a Pix QR code">
+    You request an immediate dynamic, static or due-date dynamic QR code from Pagsmile Open API.
   </Step>
   <Step title="Payment payload and `qr_code_id`">
     Pagsmile Open API returns the payment payload and `qr_code_id` to you.
@@ -45,6 +45,7 @@ Handle the [pay-in callback](/api-reference/payin/callbacks), then query the [tr
 | --- | --- | --- |
 | Dynamic QR code | Required BRL amount | Duration in seconds; default `7200` |
 | Static QR code | No fixed amount | Not configured by this endpoint |
+| [Dynamic QR code with due date](/api-reference/payin/generate-dynamic-due-qr-code) | Required BRL face amount with optional payment adjustments | Calendar due date and optional extra payment days |
 | Pix key | Payer supplies payment details | No QR creation request |
 
 Dynamic QR creation lets you include payer information when `payer_verify` is `true`. Provide the payer name and document together, or omit both.
@@ -55,12 +56,13 @@ For a direct key payment, share an ACTIVE key belonging to your receiving accoun
 
 ## API operations
 
-All four endpoints use `POST` with a JSON body.
+These endpoints use `POST` with a JSON body.
 
 | Endpoint | What it does |
 | --- | --- |
 | [Generate dynamic QR code](/api-reference/payin/generate-dynamic-qr-code) | Create a QR code with an amount and expiration. |
 | [Generate static QR code](/api-reference/payin/generate-static-qr-code) | Create a reusable QR code without a fixed amount. |
+| [Generate dynamic QR code with due date](/api-reference/payin/generate-dynamic-due-qr-code) | Create a Pix charge (COBV) with an optional discount, reduction, fine or interest. |
 | [Get QR code details](/api-reference/payin/get-qr-code-details) | Look up the QR code and its most recent associated payment. |
 | [Get transaction details](/api-reference/payin/get-transaction-details) | Look up an individual incoming payment. |
 

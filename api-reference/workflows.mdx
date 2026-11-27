@@ -781,6 +781,8 @@ outputs:
 
 Use this flow to charge a fixed amount. Base64-decode `data.payload_base64` into UTF-8 Pix payment text. Present the decoded text as the Pix copy-and-paste code, or encode that same text in a locally generated QR image.
 
+For a charge with a calendar due date, [generate a COBV QR code](/api-reference/payin/generate-dynamic-due-qr-code) and decode the `data.qr_code_payload_base64` it returns. Use the returned QR code ID in the same lookup and reconciliation steps.
+
 ```mermaid
 %%{init: {"sequence": {"width": 100, "actorMargin": 20, "diagramMarginX": 8, "noteMargin": 8}}}%%
 sequenceDiagram

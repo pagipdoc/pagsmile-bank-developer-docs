@@ -160,6 +160,7 @@
                   "api-reference/payin/overview",
                   "api-reference/payin/generate-dynamic-qr-code",
                   "api-reference/payin/generate-static-qr-code",
+                  "api-reference/payin/generate-dynamic-due-qr-code",
                   "api-reference/payin/get-qr-code-details",
                   "api-reference/payin/get-transaction-details",
                   "api-reference/payin/callbacks"
@@ -358,6 +359,7 @@
                   "pt-br/api-reference/payin/overview",
                   "pt-br/api-reference/payin/generate-dynamic-qr-code",
                   "pt-br/api-reference/payin/generate-static-qr-code",
+                  "pt-br/api-reference/payin/generate-dynamic-due-qr-code",
                   "pt-br/api-reference/payin/get-qr-code-details",
                   "pt-br/api-reference/payin/get-transaction-details",
                   "pt-br/api-reference/payin/callbacks"

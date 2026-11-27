@@ -788,6 +788,8 @@ outputs:
 
 Use este fluxo para cobrar um valor fixo. Decodifique `data.payload_base64` de Base64 para o texto de pagamento Pix em UTF-8. Apresente o texto resultante como código Pix Copia e Cola ou use esse mesmo texto para gerar a imagem do QR Code localmente.
 
+Para uma cobrança com data de vencimento, [gere um QR Code COBV](/pt-br/api-reference/payin/generate-dynamic-due-qr-code) e decodifique o campo `data.qr_code_payload_base64` da resposta. Use o ID do QR Code retornado nas mesmas etapas de consulta e conciliação.
+
 ```mermaid
 %%{init: {"sequence": {"width": 100, "actorMargin": 20, "diagramMarginX": 8, "noteMargin": 8}}}%%
 sequenceDiagram

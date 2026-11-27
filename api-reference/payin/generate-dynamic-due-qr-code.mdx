@@ -1,0 +1,51 @@
+---
+title: "Generate dynamic QR code with due date"
+sidebarTitle: "Dynamic QR code with due date"
+description: "Create a Pix charge (COBV) with a due date and optional discounts, reductions, fines and interest."
+openapi: "openapi/en.json POST /v3/qr_code/generate/dynamic-due"
+keywords: ["/v3/qr_code/generate/dynamic-due", "DynamicDueQRCode", "COBV", "Pix due date"]
+---
+
+import { PlaygroundSigner } from "/snippets/playground-signer.jsx";
+
+Generate a Pix charge with a due date (COBV). The amount the customer owes can vary with the payment date and the conditions you set.
+
+## Before you call
+
+- Use an active receiving account that supports due-date Pix charges and an ACTIVE Pix key registered to it.
+- Use the ACCOUNT credential bound to the receiving account. With a USER credential, send both `X-ISPB` and `X-Account-Number` for the receiving account and include them in the [signature](/environments-and-credentials#sign-requests).
+- Make sure the account has a valid street address, city, state and postal code on file. Contact support if the API returns an address error.
+- Send the merchant city, the debtor's name and the debtor's CPF or CNPJ without punctuation. The debtor fields are required even when `payer_verify` is `false`.
+
+## Set the due date and payment conditions
+
+Send the charge's original BRL amount as a decimal string in `billing_payment_meta.face_amount`. Set `due_date` to today or later in São Paulo (`America/Sao_Paulo`), using `YYYY-MM-DD`.
+
+To accept payment after the due date, send `days_after_due` as a string from `"1"` to `"60"`. Omit it for zero additional days.
+
+| Field in `billing_payment_meta` | Payment condition |
+| --- | --- |
+| `reduction` | Reduction (abatimento). |
+| `discount` | Deadline-based or early-payment discount. |
+| `fine` | Late-payment fine. |
+| `interest` | Late-payment interest. |
+
+Omit unused adjustments and use positive decimal strings for the adjustments you send. For deadline discounts, use one to three distinct dates on or before the charge due date, with lower discount values on later dates. For a per-day discount, use `daily_value`.
+
+For the rules used to calculate the payable amount, see the [Banco Central do Brasil Pix Initiation Standards Manual, Annex III, Section 4](https://www.bcb.gov.br/content/estabilidadefinanceira/pix/Regulamento_Pix/II_ManualdePadroesparaIniciacaodoPix.pdf#page=73).
+
+## Confirm creation and track payment
+
+Check the business `code` even when HTTP returns `200`. On business code `200`, save `data.qr_code_id` with your original `merchant_order_id`. Base64-decode `data.qr_code_payload_base64` into UTF-8 for Pix Copy and Paste or to render a QR image.
+
+Use a unique `merchant_order_id` starting with today's UTC date (`YYMMDD`). A reserved order ID returns `4001013`. If the response is lost, look up [QR code details](/api-reference/payin/get-qr-code-details) with the saved QR code ID. If the ID is unavailable, give support the original order ID, account and request time before issuing another charge.
+
+To confirm receipt, handle [pay-in callbacks](/api-reference/payin/callbacks), query the [incoming transaction](/api-reference/payin/get-transaction-details) and reconcile the recorded payment amount against the [account statement](/api-reference/accounts/get-account-statement).
+
+## Try it in the Playground
+
+Use ACCOUNT credentials from [Set up API access](/api-access-setup) for browser requests. Replace the example Pix key, debtor details, order ID and due date with Sandbox values. With USER credentials, generate a server-side request to send the account selection headers.
+
+<Accordion title="Sign a Playground request" icon="pen-nib">
+  <PlaygroundSigner method="POST" path="/v3/qr_code/generate/dynamic-due" scope="account" editable body={{ pix_key: "00000000-0000-4000-8000-000000000001", pix_key_type: 5, merchant_order_id: "261127_COBV_001", city: "SAO PAULO", debtor_name: "Example Customer", debtor_document_id: "12345678909", billing_payment_meta: { face_amount: "100.00", due_date: "2026-12-04" } }} />
+</Accordion>

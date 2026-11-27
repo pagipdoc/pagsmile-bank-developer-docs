@@ -1,0 +1,51 @@
+---
+title: "Gerar QR Code dinâmico com vencimento"
+sidebarTitle: "QR Code dinâmico com vencimento"
+description: "Crie uma cobrança Pix (COBV) com vencimento e condições opcionais de desconto, abatimento, multa e juros."
+openapi: "openapi/pt-br.json POST /v3/qr_code/generate/dynamic-due"
+keywords: ["/v3/qr_code/generate/dynamic-due", "DynamicDueQRCode", "COBV", "Pix com vencimento"]
+---
+
+import { PlaygroundSigner } from "/snippets/playground-signer.jsx";
+
+Gere uma cobrança Pix com vencimento (COBV). O valor devido pelo cliente pode variar conforme a data do pagamento e as condições configuradas.
+
+## Antes de chamar a API
+
+- Use uma conta recebedora ativa que aceite cobranças Pix com vencimento e uma chave Pix ACTIVE vinculada a ela.
+- Use a credencial ACCOUNT vinculada à conta recebedora. Com uma credencial USER, envie `X-ISPB` e `X-Account-Number` da conta recebedora e inclua os dois cabeçalhos na [assinatura](/pt-br/environments-and-credentials#assinar-requisições).
+- Verifique se a conta tem logradouro, cidade, UF e CEP válidos no cadastro. Contate o suporte se a API retornar um erro de endereço.
+- Envie a cidade do estabelecimento, o nome do devedor e o CPF ou CNPJ sem pontuação. Os campos do devedor são obrigatórios mesmo quando `payer_verify` é `false`.
+
+## Definir o vencimento e as condições de pagamento
+
+Envie o valor nominal da cobrança em BRL como string decimal em `billing_payment_meta.face_amount`. Defina `due_date` como a data de hoje ou uma data futura em São Paulo (`America/Sao_Paulo`), no formato `YYYY-MM-DD`.
+
+Para aceitar pagamentos após o vencimento, envie `days_after_due` como uma string entre `"1"` e `"60"`. Omita o campo para zero dias adicionais.
+
+| Campo em `billing_payment_meta` | Condição de pagamento |
+| --- | --- |
+| `reduction` | Abatimento. |
+| `discount` | Desconto com data limite ou por antecipação. |
+| `fine` | Multa por atraso. |
+| `interest` | Juros por atraso. |
+
+Omita os ajustes que você não usar e envie valores como strings decimais positivas. Para desconto com data limite, use de uma a três datas distintas até o vencimento, com valores de desconto menores nas datas posteriores. Para desconto por dia de antecipação, use `daily_value`.
+
+Para as regras de cálculo do valor a pagar, consulte o [Manual de Padrões para Iniciação do Pix do Banco Central do Brasil, Anexo III, seção 4](https://www.bcb.gov.br/content/estabilidadefinanceira/pix/Regulamento_Pix/II_ManualdePadroesparaIniciacaodoPix.pdf#page=73).
+
+## Confirmar a geração e acompanhar o pagamento
+
+Verifique o `code` de negócio mesmo quando a resposta HTTP for `200`. Com o código de negócio `200`, salve `data.qr_code_id` junto com o `merchant_order_id` original. Decodifique `data.qr_code_payload_base64` de Base64 para UTF-8 para exibir o Pix Copia e Cola ou renderizar uma imagem de QR Code.
+
+Use um `merchant_order_id` único que comece com a data UTC atual (`YYMMDD`). Um ID já reservado retorna `4001013`. Se você perder a resposta, consulte os [detalhes do QR Code](/pt-br/api-reference/payin/get-qr-code-details) com o ID salvo. Se o ID estiver indisponível, informe ao suporte o ID do pedido, a conta e o horário da requisição antes de emitir outra cobrança.
+
+Para confirmar o recebimento, processe os [callbacks de recebimento](/pt-br/api-reference/payin/callbacks), consulte a [transação de recebimento](/pt-br/api-reference/payin/get-transaction-details) e concilie o valor registrado no pagamento com o [extrato da conta](/pt-br/api-reference/accounts/get-account-statement).
+
+## Testar no Playground
+
+Use uma credencial ACCOUNT configurada em [Configurar o acesso à API](/pt-br/api-access-setup) para requisições pelo navegador. Substitua a chave Pix, os dados do devedor, o ID do pedido e o vencimento do exemplo por valores do Sandbox. Com uma credencial USER, gere uma requisição para o servidor para enviar os cabeçalhos de seleção da conta.
+
+<Accordion title="Assinar uma requisição do Playground" icon="pen-nib">
+  <PlaygroundSigner lang="pt" method="POST" path="/v3/qr_code/generate/dynamic-due" scope="account" editable body={{ pix_key: "00000000-0000-4000-8000-000000000001", pix_key_type: 5, merchant_order_id: "261127_COBV_001", city: "SAO PAULO", debtor_name: "Example Customer", debtor_document_id: "12345678909", billing_payment_meta: { face_amount: "100.00", due_date: "2026-12-04" } }} />
+</Accordion>

@@ -7,6 +7,12 @@ rss: true
 
 This page lists documentation changes, newest first. Each entry says who is affected and whether you need to change your integration. Corrections to the original document package are listed field by field in [Source document corrections](/source-corrections).
 
+<Update label="2026-11-27" tags={["New features"]}>
+  ## Dynamic Pix QR codes with a due date
+
+  The [Pay-ins reference](/api-reference/payin/generate-dynamic-due-qr-code) now documents how to create a COBV charge and configure its payment window, discount, reduction, fine and interest. Use this endpoint when your integration needs a calendar due date or payment conditions.
+</Update>
+
 <Update label="2026-11-11" tags={["Improvements"]}>
   ## API playground sends requests from your browser
   The API playground now sends requests directly from your browser to the API. Before this change, it sent them through the Mintlify proxy. Mintlify doesn't publish outbound IP addresses for that proxy. In our tests, consecutive requests left from different addresses. You couldn't allowlist them reliably. This affects anyone who tests requests in the API playground.

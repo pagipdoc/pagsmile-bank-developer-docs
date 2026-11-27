@@ -3636,6 +3636,185 @@
         ]
       }
     },
+    "/v3/qr_code/generate/dynamic-due": {
+      "post": {
+        "operationId": "generateDynamicDueQrCode",
+        "summary": "Gerar QR Code dinâmico com vencimento",
+        "description": "Cria uma cobrança Pix dinâmica com vencimento (COBV) e desconto, abatimento, multa e juros opcionais.",
+        "tags": [
+          "Recebimentos"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/XContentHash"
+          },
+          {
+            "$ref": "#/components/parameters/XIspb"
+          },
+          {
+            "$ref": "#/components/parameters/XAccountNumber"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateDynamicDueQrCodeRequest"
+              },
+              "examples": {
+                "standard": {
+                  "summary": "Vencimento sem ajustes",
+                  "value": {
+                    "pix_key": "00000000-0000-4000-8000-000000000001",
+                    "pix_key_type": 5,
+                    "merchant_order_id": "261127_COBV_001",
+                    "city": "SAO PAULO",
+                    "debtor_name": "Example Customer",
+                    "debtor_document_id": "12345678909",
+                    "billing_payment_meta": {
+                      "face_amount": "100.00",
+                      "due_date": "2026-12-04"
+                    }
+                  }
+                },
+                "withPaymentConditions": {
+                  "summary": "Vencimento com condições de pagamento",
+                  "value": {
+                    "pix_key": "00000000-0000-4000-8000-000000000001",
+                    "pix_key_type": 5,
+                    "merchant_order_id": "261127_COBV_002",
+                    "city": "SAO PAULO",
+                    "debtor_name": "Example Customer",
+                    "debtor_document_id": "12345678909",
+                    "billing_payment_meta": {
+                      "face_amount": "100.00",
+                      "due_date": "2026-12-04",
+                      "days_after_due": "30",
+                      "fine": {
+                        "calculation_method": 1,
+                        "value": "2.00"
+                      },
+                      "interest": {
+                        "calculation_method": 2,
+                        "value": "0.10"
+                      },
+                      "discount": {
+                        "calculation_method": 1,
+                        "deadline_discounts": [
+                          {
+                            "valid_until_date": "2026-12-04",
+                            "value": "5.00"
+                          }
+                        ]
+                      },
+                      "reduction": {
+                        "reduction_method": 1,
+                        "value": "20.00"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Resultado de negócio. Leia `code` antes de usar `data`. A geração do QR Code não confirma o pagamento.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenerateDynamicDueQrCodeResponse"
+                },
+                "examples": {
+                  "generated": {
+                    "summary": "QR Code gerado (payload ilustrativo)",
+                    "value": {
+                      "code": 200,
+                      "message": "success",
+                      "data": {
+                        "qr_code_id": "26112700a1b2c3d4e5f678901",
+                        "qr_code_payload_base64": "MDAwMjAx",
+                        "qr_code_image_base64": "",
+                        "payload_jws": "",
+                        "initiated_at": 1795770000000
+                      },
+                      "time": 1795770000000
+                    }
+                  },
+                  "invalidGracePeriod": {
+                    "summary": "Zero explícito em days_after_due",
+                    "value": {
+                      "code": 4002,
+                      "message": "Invalid billing_payment_meta.days_after_due format",
+                      "data": null,
+                      "time": 1795770000000
+                    }
+                  },
+                  "invalidFine": {
+                    "summary": "Multa de valor zero",
+                    "value": {
+                      "code": 400,
+                      "message": "fine.value is invalid",
+                      "data": null,
+                      "time": 1795770000000
+                    }
+                  },
+                  "duplicateOrder": {
+                    "summary": "ID do pedido já reservado",
+                    "value": {
+                      "code": 4001013,
+                      "message": "merchant_order_id already exists",
+                      "data": null,
+                      "time": 1795770000000
+                    }
+                  },
+                  "signatureInvalid": {
+                    "$ref": "#/components/examples/AuthSignatureInvalid"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/TransportError"
+          }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "bash",
+            "label": "cURL",
+            "source": "# Requer curl, OpenSSL e Python 3. Exporte PAGSMILE_SK; o auxiliar HMAC lê a chave do ambiente, nunca dos argumentos de linha de comando. Defina PAGSMILE_AK e PAGSMILE_SK. PAGSMILE_BASE_URL usa o Sandbox por padrão.\n# Use credenciais ACCOUNT e substitua a chave Pix e os dados do devedor pelos dados de Sandbox.\nBASE_URL=\"${PAGSMILE_BASE_URL:-https://ebanking-openapi-sandbox.pagsmile.com.br}\"\nREQ_PATH=\"/v3/qr_code/generate/dynamic-due\"\nTIMEOUT_SECONDS=\"${PAGSMILE_TIMEOUT_SECONDS:-30}\"\ncase \"$TIMEOUT_SECONDS\" in\n  ''|*[!0-9]*|0*) echo 'PAGSMILE_TIMEOUT_SECONDS must be a positive integer' >&2; exit 1 ;;\nesac\nBODY=$(python3 - <<'PYTHON'\nimport json\nfrom datetime import datetime, timedelta, timezone\n\ntoday = datetime.now(timezone.utc).date()\npayload = {\n  \"pix_key\": \"00000000-0000-4000-8000-000000000001\",\n  \"pix_key_type\": 5,\n  \"merchant_order_id\": today.strftime(\"%y%m%d\") + \"_COBV_001\",\n  \"city\": \"SAO PAULO\",\n  \"debtor_name\": \"Example Customer\",\n  \"debtor_document_id\": \"12345678909\",\n  \"billing_payment_meta\": {\n    \"face_amount\": \"100.00\",\n    \"due_date\": (today + timedelta(days=7)).isoformat()\n  }\n}\nprint(json.dumps(payload, separators=(\",\", \":\")))\nPYTHON\n)\n\n# Assine exatamente os bytes enviados. Use novos nonce e timestamp a cada tentativa.\nTS=$(( $(date +%s) * 1000 ))\nNONCE=$(openssl rand -hex 16)\nHASH=$(printf '%s' \"$BODY\" | openssl dgst -sha256 -hex | sed 's/^.* //')\nSTRING_TO_SIGN=$(printf 'POST\\n%s\\n\\ncontent-type:application/json\\nx-client-id:%s\\nx-content-hash:%s\\nx-nonce:%s\\nx-timestamp:%s\\n%s\\n%s\\n%s' \\\n  \"$REQ_PATH\" \"$PAGSMILE_AK\" \"$HASH\" \"$NONCE\" \"$TS\" \"$HASH\" \"$TS\" \"$NONCE\")\nSIGNATURE=$(printf '%s' \"$STRING_TO_SIGN\" | python3 -c 'import hashlib, hmac, os, sys; print(hmac.new(os.environ[\"PAGSMILE_SK\"].encode(\"utf-8\"), sys.stdin.buffer.read(), hashlib.sha256).hexdigest())')\n\ncurl -sS --connect-timeout \"$TIMEOUT_SECONDS\" --max-time \"$TIMEOUT_SECONDS\" -X POST \"$BASE_URL$REQ_PATH\" \\\n  -H \"Content-Type: application/json\" \\\n  -H \"User-Agent: your-app/1.0\" \\\n  -H \"X-Client-ID: $PAGSMILE_AK\" \\\n  -H \"X-Timestamp: $TS\" \\\n  -H \"X-Nonce: $NONCE\" \\\n  -H \"X-Content-Hash: $HASH\" \\\n  -H \"X-Signature: $SIGNATURE\" \\\n  --data-raw \"$BODY\"\n"
+          },
+          {
+            "lang": "python",
+            "label": "Python",
+            "source": "# Defina PAGSMILE_AK e PAGSMILE_SK. PAGSMILE_BASE_URL usa o Sandbox por padrão.\n# Use credenciais ACCOUNT e substitua a chave Pix e os dados do devedor pelos dados de Sandbox.\nimport hashlib, hmac, json, os, secrets, sys, time, urllib.error, urllib.request\nfrom datetime import datetime, timedelta, timezone\n\nBASE_URL = os.environ.get(\"PAGSMILE_BASE_URL\", \"https://ebanking-openapi-sandbox.pagsmile.com.br\")\nPATH = \"/v3/qr_code/generate/dynamic-due\"\nAK, SK = os.environ[\"PAGSMILE_AK\"], os.environ[\"PAGSMILE_SK\"]\nTIMEOUT_SECONDS = int(os.environ.get(\"PAGSMILE_TIMEOUT_SECONDS\", \"30\"))\nif TIMEOUT_SECONDS <= 0:\n    sys.exit(\"PAGSMILE_TIMEOUT_SECONDS must be a positive integer\")\n\ntoday = datetime.now(timezone.utc).date()\npayload = {\n  \"pix_key\": \"00000000-0000-4000-8000-000000000001\",\n  \"pix_key_type\": 5,\n  \"merchant_order_id\": today.strftime(\"%y%m%d\") + \"_COBV_001\",\n  \"city\": \"SAO PAULO\",\n  \"debtor_name\": \"Example Customer\",\n  \"debtor_document_id\": \"12345678909\",\n  \"billing_payment_meta\": {\n    \"face_amount\": \"100.00\",\n    \"due_date\": (today + timedelta(days=7)).isoformat()\n  }\n}\nbody = json.dumps(payload, separators=(\",\", \":\"), ensure_ascii=False).encode(\"utf-8\")\n\n# Assine exatamente os bytes enviados. Use novos nonce e timestamp a cada tentativa.\nts, nonce = str(int(time.time() * 1000)), secrets.token_hex(16)\ncontent_hash = hashlib.sha256(body).hexdigest()\nstring_to_sign = \"\\n\".join([\n    \"POST\", PATH, \"\",\n    \"content-type:application/json\",\n    f\"x-client-id:{AK}\",\n    f\"x-content-hash:{content_hash}\",\n    f\"x-nonce:{nonce}\",\n    f\"x-timestamp:{ts}\",\n    content_hash, ts, nonce,\n])\nsignature = hmac.new(SK.encode(), string_to_sign.encode(), hashlib.sha256).hexdigest()\n\nreq = urllib.request.Request(BASE_URL + PATH, data=body, method=\"POST\", headers={\n    \"Content-Type\": \"application/json\",\n    \"User-Agent\": \"your-app/1.0\",\n    \"X-Client-ID\": AK,\n    \"X-Timestamp\": ts,\n    \"X-Nonce\": nonce,\n    \"X-Content-Hash\": content_hash,\n    \"X-Signature\": signature,\n})\ntry:\n    with urllib.request.urlopen(req, timeout=TIMEOUT_SECONDS) as resp:\n        print(resp.read().decode(\"utf-8\"))\nexcept urllib.error.HTTPError as err:\n    print(err.read().decode(\"utf-8\"))\nexcept (urllib.error.URLError, TimeoutError, OSError) as err:\n    print(f\"Transport failure: {err}\", file=sys.stderr)\n    sys.exit(1)\n"
+          },
+          {
+            "lang": "javascript",
+            "label": "Node.js",
+            "source": "// Node.js 18+. Salve como pagsmile-request.mjs e execute: node pagsmile-request.mjs.\n// Use credenciais ACCOUNT e substitua a chave Pix e os dados do devedor pelos dados de Sandbox.\n// Defina PAGSMILE_AK e PAGSMILE_SK. PAGSMILE_BASE_URL usa o Sandbox por padrão.\nimport { createHash, createHmac, randomBytes } from \"node:crypto\";\n\nconst BASE_URL = process.env.PAGSMILE_BASE_URL ?? \"https://ebanking-openapi-sandbox.pagsmile.com.br\";\nconst PATH = \"/v3/qr_code/generate/dynamic-due\";\nconst { PAGSMILE_AK: AK, PAGSMILE_SK: SK } = process.env;\nconst TIMEOUT_SECONDS = Number(process.env.PAGSMILE_TIMEOUT_SECONDS ?? \"30\");\nif (!Number.isSafeInteger(TIMEOUT_SECONDS) || TIMEOUT_SECONDS <= 0) {\n  throw new Error(\"PAGSMILE_TIMEOUT_SECONDS must be a positive integer\");\n}\n\nconst today = new Date();\nconst due = new Date(today.getTime() + 7 * 86400000);\nconst body = JSON.stringify({\n  \"pix_key\": \"00000000-0000-4000-8000-000000000001\",\n  \"pix_key_type\": 5,\n  \"merchant_order_id\": today.toISOString().slice(2, 10).replaceAll(\"-\", \"\") + \"_COBV_001\",\n  \"city\": \"SAO PAULO\",\n  \"debtor_name\": \"Example Customer\",\n  \"debtor_document_id\": \"12345678909\",\n  \"billing_payment_meta\": {\n    \"face_amount\": \"100.00\",\n    \"due_date\": due.toISOString().slice(0, 10)\n  }\n});\n\n// Assine exatamente os bytes enviados. Use novos nonce e timestamp a cada tentativa.\nconst ts = String(Date.now());\nconst nonce = randomBytes(16).toString(\"hex\");\nconst contentHash = createHash(\"sha256\").update(body, \"utf8\").digest(\"hex\");\nconst stringToSign = [\n  \"POST\", PATH, \"\",\n  \"content-type:application/json\",\n  `x-client-id:${AK}`,\n  `x-content-hash:${contentHash}`,\n  `x-nonce:${nonce}`,\n  `x-timestamp:${ts}`,\n  contentHash, ts, nonce,\n].join(\"\\n\");\nconst signature = createHmac(\"sha256\", SK).update(stringToSign, \"utf8\").digest(\"hex\");\n\ntry {\n  const res = await fetch(BASE_URL + PATH, {\n    method: \"POST\",\n    signal: AbortSignal.timeout(TIMEOUT_SECONDS * 1000),\n    headers: {\n      \"Content-Type\": \"application/json\",\n      \"User-Agent\": \"your-app/1.0\",\n      \"X-Client-ID\": AK,\n      \"X-Timestamp\": ts,\n      \"X-Nonce\": nonce,\n      \"X-Content-Hash\": contentHash,\n      \"X-Signature\": signature,\n    },\n    body,\n  });\n  console.log(await res.text());\n} catch (err) {\n  console.error(\"Transport failure:\", err.message);\n  process.exitCode = 1;\n}\n"
+          },
+          {
+            "lang": "go",
+            "label": "Go",
+            "source": "// Defina PAGSMILE_AK e PAGSMILE_SK. PAGSMILE_BASE_URL usa o Sandbox por padrão.\n// Use credenciais ACCOUNT e substitua a chave Pix e os dados do devedor pelos dados de Sandbox.\npackage main\n\nimport (\n\t\"bytes\"\n\t\"crypto/hmac\"\n\t\"crypto/rand\"\n\t\"crypto/sha256\"\n\t\"encoding/hex\"\n\t\"fmt\"\n\t\"io\"\n\t\"net/http\"\n\t\"os\"\n\t\"strconv\"\n\t\"strings\"\n\t\"time\"\n)\n\nfunc main() {\n\tbaseURL := os.Getenv(\"PAGSMILE_BASE_URL\")\n\tif baseURL == \"\" {\n\t\tbaseURL = \"https://ebanking-openapi-sandbox.pagsmile.com.br\"\n\t}\n\tpath := \"/v3/qr_code/generate/dynamic-due\"\n\tak, sk := os.Getenv(\"PAGSMILE_AK\"), os.Getenv(\"PAGSMILE_SK\")\n\ttimeoutSeconds := 30\n\tif value := os.Getenv(\"PAGSMILE_TIMEOUT_SECONDS\"); value != \"\" {\n\t\tvar err error\n\t\ttimeoutSeconds, err = strconv.Atoi(value)\n\t\tif err != nil || timeoutSeconds <= 0 {\n\t\t\tfmt.Fprintln(os.Stderr, \"PAGSMILE_TIMEOUT_SECONDS must be a positive integer\")\n\t\t\tos.Exit(1)\n\t\t}\n\t}\n\tclient := &http.Client{Timeout: time.Duration(timeoutSeconds) * time.Second}\n\n\ttoday := time.Now().UTC()\n\tbody := []byte(fmt.Sprintf(`{\n  \"pix_key\": \"00000000-0000-4000-8000-000000000001\",\n  \"pix_key_type\": 5,\n  \"merchant_order_id\": \"%s_COBV_001\",\n  \"city\": \"SAO PAULO\",\n  \"debtor_name\": \"Example Customer\",\n  \"debtor_document_id\": \"12345678909\",\n  \"billing_payment_meta\": {\n    \"face_amount\": \"100.00\",\n    \"due_date\": \"%s\"\n  }\n}`, today.Format(\"060102\"), today.AddDate(0, 0, 7).Format(\"2006-01-02\")))\n\n\t// Assine exatamente os bytes enviados. Use novos nonce e timestamp a cada tentativa.\n\tts := strconv.FormatInt(time.Now().UnixMilli(), 10)\n\tnb := make([]byte, 16)\n\trand.Read(nb)\n\tnonce := hex.EncodeToString(nb)\n\tsum := sha256.Sum256(body)\n\tcontentHash := hex.EncodeToString(sum[:])\n\tstringToSign := strings.Join([]string{\n\t\t\"POST\", path, \"\",\n\t\t\"content-type:application/json\",\n\t\t\"x-client-id:\" + ak,\n\t\t\"x-content-hash:\" + contentHash,\n\t\t\"x-nonce:\" + nonce,\n\t\t\"x-timestamp:\" + ts,\n\t\tcontentHash, ts, nonce,\n\t}, \"\\n\")\n\tmac := hmac.New(sha256.New, []byte(sk))\n\tmac.Write([]byte(stringToSign))\n\tsignature := hex.EncodeToString(mac.Sum(nil))\n\n\treq, err := http.NewRequest(\"POST\", baseURL+path, bytes.NewReader(body))\n\tif err != nil {\n\t\tfmt.Fprintln(os.Stderr, \"Transport failure:\", err)\n\t\tos.Exit(1)\n\t}\n\treq.Header.Set(\"Content-Type\", \"application/json\")\n\treq.Header.Set(\"User-Agent\", \"your-app/1.0\")\n\treq.Header.Set(\"X-Client-ID\", ak)\n\treq.Header.Set(\"X-Timestamp\", ts)\n\treq.Header.Set(\"X-Nonce\", nonce)\n\treq.Header.Set(\"X-Content-Hash\", contentHash)\n\treq.Header.Set(\"X-Signature\", signature)\n\tresp, err := client.Do(req)\n\tif err != nil {\n\t\tfmt.Fprintln(os.Stderr, \"Transport failure:\", err)\n\t\tos.Exit(1)\n\t}\n\tdefer resp.Body.Close()\n\tout, err := io.ReadAll(resp.Body)\n\tif err != nil {\n\t\tfmt.Fprintln(os.Stderr, \"Transport failure:\", err)\n\t\tos.Exit(1)\n\t}\n\tfmt.Println(string(out))\n}\n"
+          },
+          {
+            "lang": "java",
+            "label": "Java",
+            "source": "// Java 17+. Defina PAGSMILE_AK e PAGSMILE_SK. PAGSMILE_BASE_URL usa o Sandbox por padrão.\n// Use credenciais ACCOUNT e substitua a chave Pix e os dados do devedor pelos dados de Sandbox.\nimport java.net.URI;\nimport java.net.http.*;\nimport java.nio.charset.StandardCharsets;\nimport java.security.*;\nimport java.time.Duration;\nimport java.util.HexFormat;\nimport java.util.concurrent.TimeUnit;\nimport javax.crypto.Mac;\nimport javax.crypto.spec.SecretKeySpec;\n\npublic class PagsmileRequest {\n    public static void main(String[] args) throws Exception {\n        String baseUrl = System.getenv().getOrDefault(\"PAGSMILE_BASE_URL\", \"https://ebanking-openapi-sandbox.pagsmile.com.br\");\n        String path = \"/v3/qr_code/generate/dynamic-due\";\n        String ak = System.getenv(\"PAGSMILE_AK\"), sk = System.getenv(\"PAGSMILE_SK\");\n        int timeoutSeconds = Integer.parseInt(System.getenv().getOrDefault(\"PAGSMILE_TIMEOUT_SECONDS\", \"30\"));\n        if (timeoutSeconds <= 0) throw new IllegalArgumentException(\"PAGSMILE_TIMEOUT_SECONDS must be a positive integer\");\n\n        var today = java.time.LocalDate.now(java.time.ZoneOffset.UTC);\n        byte[] body = \"\"\"\n            {\n              \"pix_key\": \"00000000-0000-4000-8000-000000000001\",\n              \"pix_key_type\": 5,\n              \"merchant_order_id\": \"%s_COBV_001\",\n              \"city\": \"SAO PAULO\",\n              \"debtor_name\": \"Example Customer\",\n              \"debtor_document_id\": \"12345678909\",\n              \"billing_payment_meta\": {\n                \"face_amount\": \"100.00\",\n                \"due_date\": \"%s\"\n              }\n            }\"\"\".formatted(today.format(java.time.format.DateTimeFormatter.ofPattern(\"yyMMdd\")),\n            today.plusDays(7)).getBytes(StandardCharsets.UTF_8);\n\n        // Assine exatamente os bytes enviados. Use novos nonce e timestamp a cada tentativa.\n        String ts = Long.toString(System.currentTimeMillis());\n        byte[] nb = new byte[16];\n        new SecureRandom().nextBytes(nb);\n        String nonce = HexFormat.of().formatHex(nb);\n        String contentHash = HexFormat.of().formatHex(MessageDigest.getInstance(\"SHA-256\").digest(body));\n        String stringToSign = String.join(\"\\n\",\n            \"POST\", path, \"\",\n            \"content-type:application/json\",\n            \"x-client-id:\" + ak,\n            \"x-content-hash:\" + contentHash,\n            \"x-nonce:\" + nonce,\n            \"x-timestamp:\" + ts,\n            contentHash, ts, nonce);\n        Mac mac = Mac.getInstance(\"HmacSHA256\");\n        mac.init(new SecretKeySpec(sk.getBytes(StandardCharsets.UTF_8), \"HmacSHA256\"));\n        String signature = HexFormat.of().formatHex(mac.doFinal(stringToSign.getBytes(StandardCharsets.UTF_8)));\n\n        HttpRequest request = HttpRequest.newBuilder(URI.create(baseUrl + path))\n            .timeout(Duration.ofSeconds(timeoutSeconds))\n            .header(\"Content-Type\", \"application/json\")\n            .header(\"User-Agent\", \"your-app/1.0\")\n            .header(\"X-Client-ID\", ak)\n            .header(\"X-Timestamp\", ts)\n            .header(\"X-Nonce\", nonce)\n            .header(\"X-Content-Hash\", contentHash)\n            .header(\"X-Signature\", signature)\n            .POST(HttpRequest.BodyPublishers.ofByteArray(body))\n            .build();\n        HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(timeoutSeconds)).build();\n        var pending = client.sendAsync(request, HttpResponse.BodyHandlers.ofString());\n        try {\n            HttpResponse<String> response = pending.get(timeoutSeconds, TimeUnit.SECONDS);\n            System.out.println(response.body());\n        } catch (Exception err) {\n            pending.cancel(true);\n            System.err.println(\"Transport failure: \" + err);\n            System.exit(1);\n        }\n    }\n}\n"
+          },
+          {
+            "lang": "php",
+            "label": "PHP",
+            "source": "<?php\n// Use credenciais ACCOUNT e substitua a chave Pix e os dados do devedor pelos dados de Sandbox.\n// PHP 8+ with ext-curl. Defina PAGSMILE_AK e PAGSMILE_SK. PAGSMILE_BASE_URL usa o Sandbox por padrão.\n$baseUrl = getenv('PAGSMILE_BASE_URL') ?: 'https://ebanking-openapi-sandbox.pagsmile.com.br';\n$path = '/v3/qr_code/generate/dynamic-due';\n$ak = getenv('PAGSMILE_AK');\n$sk = getenv('PAGSMILE_SK');\n$timeoutValue = getenv('PAGSMILE_TIMEOUT_SECONDS');\n$timeoutSeconds = filter_var($timeoutValue === false || $timeoutValue === '' ? '30' : $timeoutValue, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);\nif ($timeoutSeconds === false) {\n    fwrite(STDERR, \"PAGSMILE_TIMEOUT_SECONDS must be a positive integer\" . PHP_EOL);\n    exit(1);\n}\n\n$today = new DateTimeImmutable('now', new DateTimeZone('UTC'));\n$orderDate = $today->format('ymd');\n$dueDate = $today->modify('+7 days')->format('Y-m-d');\n$body = <<<JSON\n{\n  \"pix_key\": \"00000000-0000-4000-8000-000000000001\",\n  \"pix_key_type\": 5,\n  \"merchant_order_id\": \"{$orderDate}_COBV_001\",\n  \"city\": \"SAO PAULO\",\n  \"debtor_name\": \"Example Customer\",\n  \"debtor_document_id\": \"12345678909\",\n  \"billing_payment_meta\": {\n    \"face_amount\": \"100.00\",\n    \"due_date\": \"{$dueDate}\"\n  }\n}\nJSON;\n\n// Assine exatamente os bytes enviados. Use novos nonce e timestamp a cada tentativa.\n$ts = (string) (int) floor(microtime(true) * 1000);\n$nonce = bin2hex(random_bytes(16));\n$contentHash = hash('sha256', $body);\n$stringToSign = implode(\"\\n\", [\n    'POST', $path, '',\n    'content-type:application/json',\n    \"x-client-id:$ak\",\n    \"x-content-hash:$contentHash\",\n    \"x-nonce:$nonce\",\n    \"x-timestamp:$ts\",\n    $contentHash, $ts, $nonce,\n]);\n$signature = hash_hmac('sha256', $stringToSign, $sk);\n\n$ch = curl_init($baseUrl . $path);\ncurl_setopt_array($ch, [\n    CURLOPT_POST => true,\n    CURLOPT_POSTFIELDS => $body,\n    CURLOPT_RETURNTRANSFER => true,\n    CURLOPT_CONNECTTIMEOUT => $timeoutSeconds,\n    CURLOPT_TIMEOUT => $timeoutSeconds,\n    CURLOPT_HTTPHEADER => [\n        'Content-Type: application/json',\n        'User-Agent: your-app/1.0',\n        \"X-Client-ID: $ak\",\n        \"X-Timestamp: $ts\",\n        \"X-Nonce: $nonce\",\n        \"X-Content-Hash: $contentHash\",\n        \"X-Signature: $signature\",\n    ],\n]);\n$response = curl_exec($ch);\nif ($response === false) {\n    fwrite(STDERR, 'Transport failure: ' . curl_error($ch) . PHP_EOL);\n    curl_close($ch);\n    exit(1);\n}\ncurl_close($ch);\necho $response, PHP_EOL;\n"
+          }
+        ]
+      }
+    },
     "/v3/qr_code/details": {
       "post": {
         "operationId": "getQrCodeDetails",
@@ -12513,6 +12692,284 @@
                   }
                 ],
                 "description": "Presente quando `code` é `200`; `null` em caso de erro. Mesmo se a atualização do processamento falhar, a resposta pode trazer o último status registrado."
+              }
+            }
+          }
+        ]
+      },
+      "GenerateDynamicDueQrCodeRequest": {
+        "type": "object",
+        "required": [
+          "pix_key",
+          "pix_key_type",
+          "merchant_order_id",
+          "city",
+          "debtor_name",
+          "debtor_document_id",
+          "billing_payment_meta"
+        ],
+        "properties": {
+          "pix_key": {
+            "type": "string",
+            "maxLength": 77,
+            "example": "00000000-0000-4000-8000-000000000001",
+            "description": "Chave Pix ACTIVE vinculada à conta recebedora."
+          },
+          "pix_key_type": {
+            "type": "integer",
+            "enum": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "example": 5,
+            "description": "Tipo da chave cadastrada: `1` CPF, `2` CNPJ, `3` e-mail, `4` telefone, `5` EVP."
+          },
+          "merchant_order_id": {
+            "type": "string",
+            "pattern": "^[0-9]{6}[A-Za-z0-9_-]*$",
+            "example": "261127_COBV_001",
+            "description": "Referência única do pedido iniciada pela data UTC atual em formato `YYMMDD`. Use letras, dígitos, hífens e sublinhados."
+          },
+          "city": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "example": "SAO PAULO",
+            "description": "Cidade do estabelecimento para o QR Code."
+          },
+          "debtor_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "example": "Example Customer",
+            "description": "Nome do devedor. Obrigatório independentemente de `payer_verify`."
+          },
+          "debtor_document_id": {
+            "type": "string",
+            "pattern": "^(?:[0-9]{11}|[A-Z0-9]{12}[0-9]{2})$",
+            "example": "12345678909",
+            "description": "CPF do devedor sem pontuação (11 dígitos) ou CNPJ (12 caracteres alfanuméricos maiúsculos seguidos de 2 dígitos). Obrigatório independentemente de `payer_verify`."
+          },
+          "memo": {
+            "type": "string",
+            "maxLength": 140,
+            "example": "Invoice payment",
+            "description": "Descrição opcional do pagamento."
+          },
+          "payer_verify": {
+            "type": "boolean",
+            "description": "Indicador opcional de verificação do pagador. O nome e o documento do devedor sempre fazem parte da cobrança."
+          },
+          "billing_payment_meta": {
+            "type": "object",
+            "required": [
+              "face_amount",
+              "due_date"
+            ],
+            "properties": {
+              "face_amount": {
+                "type": "string",
+                "example": "100.00",
+                "description": "Valor nominal da cobrança em BRL como string decimal positiva com até duas casas decimais."
+              },
+              "due_date": {
+                "type": "string",
+                "format": "date",
+                "example": "2026-12-04",
+                "description": "Vencimento em `YYYY-MM-DD`. Use a data de hoje ou uma data futura em `America/Sao_Paulo`."
+              },
+              "days_after_due": {
+                "type": "string",
+                "example": "30",
+                "description": "Dias adicionais em que a cobrança pode ser paga. Envie de `\"1\"` a `\"60\"` ou omita para zero dias adicionais."
+              },
+              "fine": {
+                "type": "object",
+                "description": "Multa única por atraso.",
+                "required": [
+                  "calculation_method",
+                  "value"
+                ],
+                "properties": {
+                  "calculation_method": {
+                    "type": "integer",
+                    "enum": [
+                      1,
+                      2
+                    ],
+                    "example": 1,
+                    "description": "`1` valor fixo em BRL, `2` percentual."
+                  },
+                  "value": {
+                    "type": "string",
+                    "example": "2.00",
+                    "description": "String decimal positiva com até duas casas decimais. Para percentual, envie um valor menor que `100`, como `\"2.00\"` para 2%."
+                  }
+                }
+              },
+              "interest": {
+                "type": "object",
+              "description": "Configuração de juros por atraso.",
+                "required": [
+                  "calculation_method",
+                  "value"
+                ],
+                "properties": {
+                  "calculation_method": {
+                    "type": "integer",
+                    "enum": [
+                      1,
+                      2,
+                      3,
+                      4
+                    ],
+                    "example": 2,
+                    "description": "`1` valor fixo em BRL por dia corrido de atraso, `2` taxa diária, `3` taxa mensal, `4` taxa anual. Todas as taxas incidem por dias corridos."
+                  },
+                  "value": {
+                    "type": "string",
+                    "example": "0.10",
+                    "description": "String decimal positiva com até duas casas decimais. Para percentual, envie um valor menor que `100`, como `\"2.00\"` para 2%."
+                  }
+                }
+              },
+              "discount": {
+                "type": "object",
+                "description": "Desconto por pagamento antecipado ou em dia, conforme o método e o prazo.",
+                "required": [
+                  "calculation_method"
+                ],
+                "properties": {
+                  "calculation_method": {
+                    "type": "integer",
+                    "enum": [
+                      1,
+                      2,
+                      3,
+                      5
+                    ],
+                    "example": 1,
+                    "description": "`1` valor fixo em BRL até a data limite, `2` percentual até a data limite, `3` valor fixo em BRL por dia corrido de antecipação, `5` percentual por dia corrido de antecipação."
+                  },
+                  "deadline_discounts": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 3,
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "valid_until_date",
+                        "value"
+                      ],
+                      "properties": {
+                        "valid_until_date": {
+                          "type": "string",
+                          "format": "date",
+                          "example": "2026-12-04",
+                          "description": "Última data elegível (inclusive), igual ou anterior a `due_date`."
+                        },
+                        "value": {
+                          "type": "string",
+                          "example": "5.00",
+                          "description": "String decimal positiva com até duas casas decimais. Para percentual, envie um valor menor que `100`, como `\"2.00\"` para 2%."
+                        }
+                      }
+                    },
+                    "description": "Obrigatório para os métodos `1` e `2`. Informe de 1 a 3 datas distintas. Os valores devem diminuir à medida que as datas avançam. Omita para os métodos `3` e `5`."
+                  },
+                  "daily_value": {
+                    "type": "string",
+                    "example": "0.50",
+                    "description": "Obrigatório para os métodos `3` e `5`. Envie uma string decimal positiva com até duas casas decimais. Omita para os métodos `1` e `2`."
+                  }
+                }
+              },
+              "reduction": {
+                "type": "object",
+                "description": "Abatimento permanente do valor nominal.",
+                "required": [
+                  "reduction_method",
+                  "value"
+                ],
+                "properties": {
+                  "reduction_method": {
+                    "type": "integer",
+                    "enum": [
+                      1,
+                      2
+                    ],
+                    "example": 1,
+                    "description": "`1` valor fixo em BRL, `2` percentual."
+                  },
+                  "value": {
+                    "type": "string",
+                    "example": "20.00",
+                    "description": "String decimal positiva. O abatimento fixo deve ser menor que o valor nominal e ter até duas casas decimais. O abatimento percentual deve ser um percentual inteiro menor que `100`."
+                  }
+                }
+              },
+              "face_amount_in_qr_code": {
+                "type": "boolean",
+                "description": "Indicador opcional aceito pela API. Atualmente, ele não altera o valor nominal codificado no payload do QR Code."
+              }
+            }
+          }
+        }
+      },
+      "GenerateDynamicDueQrCodeData": {
+        "type": "object",
+        "required": [
+          "qr_code_id",
+          "qr_code_payload_base64",
+          "qr_code_image_base64",
+          "payload_jws",
+          "initiated_at"
+        ],
+        "properties": {
+          "qr_code_id": {
+            "type": "string",
+            "description": "ID do QR Code gerado. Guarde-o para consultar os detalhes."
+          },
+          "qr_code_payload_base64": {
+            "type": "string",
+            "description": "Texto do Pix Copia e Cola em Base64. Decodifique-o em UTF-8 para exibir o texto ou renderizar uma imagem de QR Code."
+          },
+          "qr_code_image_base64": {
+            "type": "string",
+            "description": "Imagem do QR Code em Base64, quando disponível. Pode estar vazia."
+          },
+          "payload_jws": {
+            "type": "string",
+            "description": "Payload assinado (JWS), quando disponível. Pode estar vazio."
+          },
+          "initiated_at": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Timestamp da geração em milissegundos Unix."
+          }
+        }
+      },
+      "GenerateDynamicDueQrCodeResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Envelope"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/GenerateDynamicDueQrCodeData"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Resultado da geração quando `code` é `200`. Nulo em caso de erro de negócio."
               }
             }
           }
