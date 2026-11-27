@@ -201,6 +201,56 @@ Payment initialization supports types `11`, `12` and `13`. QR type does not indi
 
 </AccordionGroup>
 
+### Due-date Pix QR code (COBV)
+
+The following integer values are supported for the payment conditions inside `billing_payment_meta`. See the request schema and examples in [Generate dynamic QR code with due date](/api-reference/payin/generate-dynamic-due-qr-code).
+
+For rules on calculating the payable amount, see the [Banco Central do Brasil Pix Initiation Standards Manual, Annex III, Section 4](https://www.bcb.gov.br/content/estabilidadefinanceira/pix/Regulamento_Pix/II_ManualdePadroesparaIniciacaodoPix.pdf#page=73).
+
+<AccordionGroup>
+
+<Accordion title="Fine · fine.calculation_method">
+
+| Value | Method |
+| --- | --- |
+| `1` | Fixed amount in BRL |
+| `2` | Percentage |
+
+</Accordion>
+
+<Accordion title="Interest · interest.calculation_method">
+
+| Value | Method |
+| --- | --- |
+| `1` | Fixed amount in BRL per overdue calendar day |
+| `2` | Daily rate (calendar days) |
+| `3` | Monthly rate (calendar days) |
+| `4` | Annual rate (calendar days) |
+
+</Accordion>
+
+<Accordion title="Discount · discount.calculation_method">
+
+| Value | Method | Field inside `discount` |
+| --- | --- | --- |
+| `1` | Fixed amount in BRL by deadline | `deadline_discounts` |
+| `2` | Percentage by deadline | `deadline_discounts` |
+| `3` | Fixed amount in BRL per calendar day paid early | `daily_value` |
+| `5` | Percentage per calendar day paid early | `daily_value` |
+
+</Accordion>
+
+<Accordion title="Reduction · reduction.reduction_method">
+
+| Value | Method |
+| --- | --- |
+| `1` | Fixed amount in BRL |
+| `2` | Percentage |
+
+</Accordion>
+
+</AccordionGroup>
+
 ## Transactions and statements
 
 Read the enum in the context of its endpoint. [Payment status](/api-reference/payout/get-payment-status), [payment details](/api-reference/payout/get-payment-details) and [refund status](/api-reference/refunds/get-refund-status) expose different subsets.

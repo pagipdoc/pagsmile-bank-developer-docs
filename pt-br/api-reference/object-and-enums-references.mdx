@@ -201,6 +201,56 @@ A inicialização de pagamento suporta os tipos `11`, `12` e `13`. O tipo de QR 
 
 </AccordionGroup>
 
+### QR code Pix com vencimento (COBV)
+
+Os valores inteiros abaixo são aceitos nas condições de pagamento em `billing_payment_meta`. Consulte o esquema da requisição e os exemplos em [Gerar QR Code dinâmico com vencimento](/pt-br/api-reference/payin/generate-dynamic-due-qr-code).
+
+Para as regras de cálculo do valor a pagar, consulte o [Manual de Padrões para Iniciação do Pix do Banco Central do Brasil, Anexo III, seção 4](https://www.bcb.gov.br/content/estabilidadefinanceira/pix/Regulamento_Pix/II_ManualdePadroesparaIniciacaodoPix.pdf#page=73).
+
+<AccordionGroup>
+
+<Accordion title="Multa · fine.calculation_method">
+
+| Valor | Modalidade |
+| --- | --- |
+| `1` | Valor fixo em BRL |
+| `2` | Percentual |
+
+</Accordion>
+
+<Accordion title="Juros · interest.calculation_method">
+
+| Valor | Modalidade |
+| --- | --- |
+| `1` | Valor fixo em BRL por dia corrido de atraso |
+| `2` | Taxa diária (dias corridos) |
+| `3` | Taxa mensal (dias corridos) |
+| `4` | Taxa anual (dias corridos) |
+
+</Accordion>
+
+<Accordion title="Desconto · discount.calculation_method">
+
+| Valor | Modalidade | Campo em `discount` |
+| --- | --- | --- |
+| `1` | Valor fixo em BRL até a data limite | `deadline_discounts` |
+| `2` | Percentual até a data limite | `deadline_discounts` |
+| `3` | Valor fixo em BRL por dia corrido de antecipação | `daily_value` |
+| `5` | Percentual por dia corrido de antecipação | `daily_value` |
+
+</Accordion>
+
+<Accordion title="Abatimento · reduction.reduction_method">
+
+| Valor | Modalidade |
+| --- | --- |
+| `1` | Valor fixo em BRL |
+| `2` | Percentual |
+
+</Accordion>
+
+</AccordionGroup>
+
 ## Transações e extratos
 
 Interprete o enum no contexto do endpoint. [Status do pagamento](/pt-br/api-reference/payout/get-payment-status), [detalhes do pagamento](/pt-br/api-reference/payout/get-payment-details) e [status da devolução](/pt-br/api-reference/refunds/get-refund-status) expõem subconjuntos diferentes.
