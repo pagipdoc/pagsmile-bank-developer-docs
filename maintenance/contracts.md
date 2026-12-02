@@ -27,7 +27,7 @@
 
 `docs.json` 是导航和重定向的生效文件。根目录 `redirects.json` 是被 `.mintignore` 排除的旧材料，不是发布配置。
 
-注册说明中 Banking portal registration 必须先于 Business onboarding registration。API access 页面负责凭证与 IP 配置；其他页面链接到它，不复制一套容易漂移的配置说明。
+注册说明只展示 Business onboarding registration 及其步骤。API access 页面负责凭证与 IP 配置；其他页面链接到它，不复制一套容易漂移的配置说明。
 
 ## C04 — Sandbox 是在线工具的唯一目标
 

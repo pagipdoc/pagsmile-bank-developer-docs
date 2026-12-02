@@ -197,15 +197,14 @@ test("Arazzo operation references exist in the corresponding public spec", () =>
   }
 });
 
-test("Banking registration precedes business onboarding in both quickstarts", () => {
-  for (const [file, first, second] of [
+test("Quickstarts show business onboarding without Banking portal registration", () => {
+  for (const [file, removed, retained] of [
     ["quickstart.mdx", "Banking portal registration", "Business onboarding registration"],
     ["pt-br/quickstart.mdx", "Cadastro pelo portal Banking", "Cadastro pelo onboarding empresarial"],
   ]) {
     const source = read(file);
-    const a = source.indexOf(`<Accordion title="${first}"`);
-    const b = source.indexOf(`<Accordion title="${second}"`);
-    assert(a >= 0 && b > a, `${file}: registration order changed`);
+    assert(!source.includes(`<Accordion title="${removed}"`), `${file}: removed registration module is visible`);
+    assert(source.includes(`<Accordion title="${retained}"`), `${file}: business onboarding module is missing`);
   }
 });
 
