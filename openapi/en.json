@@ -1140,6 +1140,79 @@
                       "account_number": "00000001"
                     }
                   }
+                },
+                "vaMarketplace": {
+                  "summary": "Marketplace VA with officer KYC (CNPJ)",
+                  "value": {
+                    "reference_id": "va-marketplace-example-001",
+                    "model": 2,
+                    "compliance_mode": 2,
+                    "trading_name": "Example Marketplace Store",
+                    "industry_type": "MARKETPLACE",
+                    "onboarding_context": {
+                      "ip_address": "203.0.113.10",
+                      "user_agent": "ExampleMarketplace/1.0",
+                      "session_id": "example-onboarding-001",
+                      "initiated_at": "2026-12-03T12:00:00Z",
+                      "device_id": null,
+                      "location": {
+                        "latitude": -23.55,
+                        "longitude": -46.63,
+                        "accuracy_meters": 25,
+                        "captured_at": "2026-12-03T12:00:03Z",
+                        "source": "GPS"
+                      },
+                      "authorization": {
+                        "authorized_by_tax_id": "12345678909",
+                        "method": "ELECTRONIC_ACCEPTANCE",
+                        "authorized_at": "2026-12-03T12:00:10Z",
+                        "evidence": {
+                          "reference_id": "example-consent-001",
+                          "type": "ELECTRONIC_CONSENT_RECORD"
+                        }
+                      }
+                    },
+                    "compliance_payload": {
+                      "document_type": 2,
+                      "tax_id": "12345678000195",
+                      "legal_name": "Empresa Exemplo Ltda.",
+                      "business_data": {
+                        "trading_name": "Example Marketplace Store",
+                        "country_code": "BR",
+                        "officers": [
+                          {
+                            "first_name": "Example",
+                            "last_name": "Representative",
+                            "birth_date": "1990-01-01",
+                            "document_type": 1,
+                            "tax_id": "12345678909",
+                            "roles": [
+                              "BENEFICIAL_OWNER",
+                              "AUTHORIZED_REPRESENTATIVE"
+                            ],
+                            "identity": {
+                              "country_code": "BR",
+                              "document_type": "CPF",
+                              "tax_id": "12345678909",
+                              "document_front": "data:image/jpeg;base64,<BASE64_DOCUMENT_FRONT>",
+                              "document_back": "data:image/jpeg;base64,<BASE64_DOCUMENT_BACK>",
+                              "selfie_file": "data:image/jpeg;base64,<BASE64_SELFIE>",
+                              "selfie_file_name": "selfie.jpg",
+                              "selfie_content_type": "image/jpeg"
+                            }
+                          }
+                        ],
+                        "business_documents": [
+                          {
+                            "document_type": "ARTICLES_OF_INCORPORATION",
+                            "file": "data:image/jpeg;base64,<BASE64_COMPANY_DOCUMENT>",
+                            "file_name": "articles-of-incorporation.jpg",
+                            "content_type": "image/jpeg"
+                          }
+                        ]
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -1264,6 +1337,31 @@
                         "result": null
                       },
                       "time": 1795708800000
+                    }
+                  },
+                  "vaMarketplacePending": {
+                    "summary": "Marketplace VA accepted, verification pending",
+                    "value": {
+                      "code": 200,
+                      "message": "success",
+                      "data": {
+                        "reference_id": "va-marketplace-example-001",
+                        "model": 2,
+                        "status": 1,
+                        "verification_url": "",
+                        "error": null,
+                        "result": null
+                      },
+                      "time": 1796299210000
+                    }
+                  },
+                  "officerSelfieMissing": {
+                    "summary": "Required officer selfie missing",
+                    "value": {
+                      "code": 4000,
+                      "message": "Field compliance_payload.business_data.officers[0].identity.selfie_file is required",
+                      "data": null,
+                      "time": 1796299210000
                     }
                   },
                   "paParentMissing": {
@@ -8616,24 +8714,42 @@
         "properties": {
           "country_code": {
             "type": "string",
-            "description": "Accepted in the officer identity object, but not submitted for company verification.",
+            "description": "Country code of the officer’s identity document.",
             "example": "BR"
           },
           "document_type": {
             "type": "string",
-            "description": "Accepted in the officer identity object, but not submitted for company verification."
+            "description": "Identity document type. Required for a KYC officer. Use `CPF` for the Brazilian CPF document in the Marketplace example."
           },
           "tax_id": {
             "type": "string",
-            "description": "Accepted in the officer identity object, but not submitted for company verification."
+            "description": "Officer’s tax ID without punctuation."
           },
           "document_front": {
             "type": "string",
-            "description": "Accepted in the officer identity object, but not submitted for company verification."
+            "description": "Front of the identity document as Base64 or a Base64 data URI. Required for a KYC officer."
           },
           "document_back": {
             "type": "string",
-            "description": "Accepted in the officer identity object, but not submitted for company verification."
+            "description": "Back of the identity document as Base64 or a Base64 data URI. Required for a KYC officer."
+          },
+          "selfie_file": {
+            "type": "string",
+            "description": "Officer’s selfie as Base64 or a Base64 data URI. Required for a KYC officer."
+          },
+          "selfie_file_name": {
+            "type": "string",
+            "description": "Optional original file name of the selfie.",
+            "example": "selfie.jpg"
+          },
+          "selfie_content_type": {
+            "type": "string",
+            "description": "Optional MIME type of the selfie.",
+            "example": "image/jpeg"
+          },
+          "address_proof_document": {
+            "type": "string",
+            "description": "Optional proof of address as Base64 or a Base64 data URI."
           }
         }
       },
@@ -8656,7 +8772,7 @@
           },
           "birth_date": {
             "type": "string",
-            "description": "Date of birth in the format required by the verification template.",
+            "description": "Date of birth. For the Marketplace template, use YYYY-MM-DD.",
             "example": "1990-01-15"
           },
           "ownership_percentage": {
@@ -8693,7 +8809,7 @@
           },
           "document_type": {
             "type": "integer",
-            "description": "Accepted in the request, but not submitted for company verification. Do not rely on this field to satisfy verification requirements.",
+            "description": "Officer’s tax document type. Use `1` for CPF.",
             "example": 2,
             "enum": [
               1,
@@ -8702,12 +8818,12 @@
           },
           "tax_id": {
             "type": "string",
-            "description": "Accepted in the request, but not submitted for company verification. Do not rely on this field to satisfy verification requirements.",
+            "description": "Officer’s tax ID without punctuation.",
             "example": "12345678000195"
           },
           "identity": {
             "type": "object",
-            "description": "Accepted in the request, but this object and all its fields are not submitted for company verification.",
+            "description": "For a CNPJ API_BODY request, any nonblank field here requires the officer’s `first_name`, `last_name`, `birth_date` and the four required identity fields.",
             "$ref": "#/components/schemas/CreateManagedAccountOfficerIdentity"
           },
           "additional_fields": {
@@ -8910,7 +9026,7 @@
           },
           "officers": {
             "type": "array",
-            "description": "Officers and related individuals.",
+            "description": "Required for CNPJ API_BODY. Include at least one officer with nonblank `first_name`, `last_name`, `birth_date`, `identity.document_type`, `identity.document_front`, `identity.document_back` and `identity.selfie_file`. Every officer with a nonblank identity field must provide all seven.",
             "items": {
               "$ref": "#/components/schemas/CreateManagedAccountOfficer"
             }
@@ -8965,7 +9081,7 @@
         "properties": {
           "key": {
             "type": "string",
-            "description": "Nonblank client reference key. Keys must be unique, not reserved, and allowed by the selected verification template. Surrounding whitespace is trimmed."
+            "description": "Nonblank client reference key. Keys must be unique, not reserved, and allowed by the selected verification template. Surrounding whitespace is trimmed. `onboarding_context` is reserved. Send it as a top-level object."
           },
           "value": {
             "type": "string",
@@ -9086,6 +9202,99 @@
           "model"
         ]
       },
+      "CreateManagedAccountOnboardingContext": {
+        "type": "object",
+        "description": "Optional applicant context and authorization evidence. Sent to compliance as the reserved `onboarding_context` entry in `client_reference_data`.",
+        "properties": {
+          "ip_address": {
+            "type": "string",
+            "description": "Public IP address of the applicant."
+          },
+          "user_agent": {
+            "type": "string",
+            "description": "User-Agent reported by the applicant’s browser or app."
+          },
+          "session_id": {
+            "type": "string",
+            "description": "Partner’s onboarding session identifier."
+          },
+          "initiated_at": {
+            "type": "string",
+            "description": "Onboarding start time as an RFC 3339 UTC timestamp.",
+            "format": "date-time"
+          },
+          "device_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Optional device identifier. May be omitted or null."
+          },
+          "location": {
+            "type": "object",
+            "description": "Location recorded during onboarding.",
+            "properties": {
+              "latitude": {
+                "type": "number",
+                "description": "Latitude."
+              },
+              "longitude": {
+                "type": "number",
+                "description": "Longitude."
+              },
+              "accuracy_meters": {
+                "type": "number",
+                "description": "Location accuracy in meters."
+              },
+              "captured_at": {
+                "type": "string",
+                "description": "Location capture time as an RFC 3339 UTC timestamp.",
+                "format": "date-time"
+              },
+              "source": {
+                "type": "string",
+                "description": "Location source.",
+                "example": "GPS"
+              }
+            }
+          },
+          "authorization": {
+            "type": "object",
+            "description": "Authorization recorded for the application.",
+            "properties": {
+              "authorized_by_tax_id": {
+                "type": "string",
+                "description": "CPF of the person who authorized the application, without punctuation."
+              },
+              "method": {
+                "type": "string",
+                "description": "Authorization method.",
+                "example": "ELECTRONIC_ACCEPTANCE"
+              },
+              "authorized_at": {
+                "type": "string",
+                "description": "Authorization time as an RFC 3339 UTC timestamp.",
+                "format": "date-time"
+              },
+              "evidence": {
+                "type": "object",
+                "description": "Reference to the recorded authorization evidence.",
+                "properties": {
+                  "reference_id": {
+                    "type": "string",
+                    "description": "Partner’s evidence reference."
+                  },
+                  "type": {
+                    "type": "string",
+                    "description": "Evidence type.",
+                    "example": "ELECTRONIC_CONSENT_RECORD"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
       "CreateManagedAccountVARequest": {
         "type": "object",
         "properties": {
@@ -9136,6 +9345,14 @@
             "type": "object",
             "description": "To use an existing AiPrise profile in PROVIDER_SESSION (3), send a nonblank `provider_profile_id` in this object.",
             "$ref": "#/components/schemas/CreateManagedAccountSessionInfo"
+          },
+          "industry_type": {
+            "type": "string",
+            "description": "Optional KYB template selector for a CNPJ VA. Send `MARKETPLACE` to use the Marketplace template. Omit it or send a blank string for the standard VA template. The value is trimmed and matched case-insensitively.",
+            "example": "MARKETPLACE"
+          },
+          "onboarding_context": {
+            "$ref": "#/components/schemas/CreateManagedAccountOnboardingContext"
           }
         },
         "title": "VA",
@@ -9202,6 +9419,9 @@
             "type": "object",
             "description": "Required PA parent account. Select the owning USER's ACTIVE MA or an ACTIVE VA directly under that MA. MOR and PA parents are rejected.",
             "$ref": "#/components/schemas/CreateManagedAccountLinkedAccount"
+          },
+          "onboarding_context": {
+            "$ref": "#/components/schemas/CreateManagedAccountOnboardingContext"
           }
         },
         "title": "PA",

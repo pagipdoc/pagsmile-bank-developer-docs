@@ -115,9 +115,107 @@ With HOSTED_LINK, `return_url` is a top-level field and cannot be blank.
 
 With API_BODY, CPF requires `user_data`; CNPJ requires `business_data`. Required personal fields must be nonblank, and company data requires a nonblank trade name.
 
-Follow the applicable verification template for additional answers, dates and file content. Passing initial field validation does not mean the verification is approved.
+Follow the applicable verification template for additional answers, dates and files.
 
 Only API_BODY accepts a nonempty `client_reference_data` array. Keep it inside `compliance_payload`, not at the top level.
+
+### Submit officer KYC for a CNPJ
+
+When opening a CNPJ VA or PA with `compliance_mode: 2`, include at least one person with complete KYC in `compliance_payload.business_data.officers`. Each officer with any nonblank field in `identity` must provide all seven fields below.
+
+| Object | Required fields for a KYC officer |
+| --- | --- |
+| Officer | `first_name`, `last_name`, `birth_date` |
+| Officer's `identity` | `document_type`, `document_front`, `document_back`, `selfie_file` |
+
+Send the document images and selfie as Base64 strings or Base64 data URIs. You can also send `selfie_file_name`, `selfie_content_type` and `address_proof_document` under `identity`. If KYC data is missing, business code `4000` identifies the missing field in `message`.
+
+### Open a Marketplace VA
+
+Use the owning USER credential with PSP account creation enabled. Send `model: 2`, `compliance_mode: 2`, `compliance_payload.document_type: 2` and `industry_type: "MARKETPLACE"`. Supply the corporate applicant's information and complete officer KYC. To use the standard VA template, omit `industry_type` or leave it blank. An unsupported value or a nonblank value for MOR returns `4001`.
+
+Send optional applicant IP, device, location and authorization evidence in the top-level `onboarding_context` object. The API writes it to the compliance records. Keep `onboarding_context` out of `compliance_payload.client_reference_data`; using that reserved key there returns `400`.
+
+Use the JSON example below as a template. Replace the sample applicant details, onboarding evidence and Base64 image placeholders with the data for your environment. For the roles shown, use `BENEFICIAL_OWNER` and `AUTHORIZED_REPRESENTATIVE` as applicable.
+
+<Accordion title="Marketplace VA request (CNPJ)" icon="code">
+
+```json
+{
+  "reference_id": "va-marketplace-example-001",
+  "model": 2,
+  "compliance_mode": 2,
+  "trading_name": "Example Marketplace Store",
+  "industry_type": "MARKETPLACE",
+  "onboarding_context": {
+    "ip_address": "203.0.113.10",
+    "user_agent": "ExampleMarketplace/1.0",
+    "session_id": "example-onboarding-001",
+    "initiated_at": "2026-12-03T12:00:00Z",
+    "device_id": null,
+    "location": {
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "accuracy_meters": 25,
+      "captured_at": "2026-12-03T12:00:03Z",
+      "source": "GPS"
+    },
+    "authorization": {
+      "authorized_by_tax_id": "12345678909",
+      "method": "ELECTRONIC_ACCEPTANCE",
+      "authorized_at": "2026-12-03T12:00:10Z",
+      "evidence": {
+        "reference_id": "example-consent-001",
+        "type": "ELECTRONIC_CONSENT_RECORD"
+      }
+    }
+  },
+  "compliance_payload": {
+    "document_type": 2,
+    "tax_id": "12345678000195",
+    "legal_name": "Empresa Exemplo Ltda.",
+    "business_data": {
+      "trading_name": "Example Marketplace Store",
+      "country_code": "BR",
+      "officers": [
+        {
+          "first_name": "Example",
+          "last_name": "Representative",
+          "birth_date": "1990-01-01",
+          "document_type": 1,
+          "tax_id": "12345678909",
+          "roles": [
+            "BENEFICIAL_OWNER",
+            "AUTHORIZED_REPRESENTATIVE"
+          ],
+          "identity": {
+            "country_code": "BR",
+            "document_type": "CPF",
+            "tax_id": "12345678909",
+            "document_front": "data:image/jpeg;base64,<BASE64_DOCUMENT_FRONT>",
+            "document_back": "data:image/jpeg;base64,<BASE64_DOCUMENT_BACK>",
+            "selfie_file": "data:image/jpeg;base64,<BASE64_SELFIE>",
+            "selfie_file_name": "selfie.jpg",
+            "selfie_content_type": "image/jpeg"
+          }
+        }
+      ],
+      "business_documents": [
+        {
+          "document_type": "ARTICLES_OF_INCORPORATION",
+          "file": "data:image/jpeg;base64,<BASE64_COMPANY_DOCUMENT>",
+          "file_name": "articles-of-incorporation.jpg",
+          "content_type": "image/jpeg"
+        }
+      ]
+    }
+  }
+}
+```
+
+</Accordion>
+
+The **Marketplace VA accepted, verification pending** response example has `code: 200`, `data.status: 1` (PENDING) and an empty `verification_url`. Save the returned reference and [query the account](/api-reference/onboarding/get-managed-account) to confirm its status and bank account details before use. If the API returns business code `504`, follow [Retries and duplicates](/api-reference/onboarding/create-managed-account#retries-and-duplicates).
 
 ### Reuse an AiPrise profile
 

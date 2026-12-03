@@ -41,6 +41,8 @@ Follow the navigation from **Pix keys** to **Pay-ins**, **Accounts and funds**, 
     Sign the request with the owning USER credential. Keep the returned `reference_id` to query the account later.
 
     MOR creation reuses the parent MA's approved compliance evidence without starting a fresh review. VA and PA submit their own applicant details and can [reuse an existing AiPrise profile](/api-reference/onboarding/create-managed-account#reuse-an-aiprise-profile) with `compliance_mode: 3`.
+
+    For a CNPJ Marketplace application, use [Open a Marketplace VA](/api-reference/onboarding/create-managed-account#open-a-marketplace-va) to submit company details and the required officer KYC.
   </Step>
   <Step title="Complete any hosted submission">
     If creation returns a `verification_url`, direct the applicant to that URL. A compliance status of `PENDING_SUBMISSION` indicates that submission is still required.

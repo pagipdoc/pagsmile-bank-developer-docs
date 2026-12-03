@@ -7,6 +7,12 @@ rss: true
 
 Esta página lista as alterações da documentação, das mais recentes para as mais antigas. Cada entrada diz quem é afetado e se você precisa mudar a sua integração. As correções do pacote original de documentos estão listadas campo a campo em [Correções do documento de origem](/pt-br/source-corrections).
 
+<Update label="2026-12-03" tags={["Novos recursos"]}>
+  ## VA Marketplace e KYC de pessoas vinculadas a CNPJ
+
+  Selecione o modelo KYB Marketplace com `industry_type: "MARKETPLACE"` ao abrir uma VA para CNPJ. Para abrir uma VA ou PA com CNPJ e `compliance_mode: 2`, inclua o KYC completo da pessoa vinculada, com selfie. A referência inclui exemplos de requisição Marketplace e resposta pendente, além do campo opcional `onboarding_context` para dados do solicitante e evidência de autorização. [Abrir uma VA Marketplace](/pt-br/api-reference/onboarding/create-managed-account#abrir-uma-va-marketplace)
+</Update>
+
 <Update label="2026-11-27" tags={["Melhorias"]}>
   ## Reutilize um perfil AiPrise na abertura de contas VA e PA
 

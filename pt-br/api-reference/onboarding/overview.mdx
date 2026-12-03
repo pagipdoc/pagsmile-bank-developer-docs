@@ -41,6 +41,8 @@ Siga a navegação de **Chaves Pix** para **Recebimentos**, **Contas e saldos** 
     Assine a requisição com a credencial do USER titular. Guarde o `reference_id` retornado para consultar a conta depois.
 
     A criação de MOR reutiliza os dados de conformidade aprovados da MA superior, sem iniciar uma nova análise. VA e PA enviam os dados do próprio solicitante e podem [reutilizar um perfil AiPrise existente](/pt-br/api-reference/onboarding/create-managed-account#reutilizar-um-perfil-aiprise) com `compliance_mode: 3`.
+
+    Para uma solicitação Marketplace com CNPJ, consulte [Abrir uma VA Marketplace](/pt-br/api-reference/onboarding/create-managed-account#abrir-uma-va-marketplace) para enviar os dados da empresa e o KYC obrigatório da pessoa vinculada.
   </Step>
   <Step title="Concluir o envio pelo link, se necessário">
     Se a criação retornar `verification_url`, encaminhe o solicitante para essa URL. O status de conformidade `PENDING_SUBMISSION` indica que o envio ainda é necessário.

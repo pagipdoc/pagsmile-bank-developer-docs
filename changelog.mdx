@@ -7,6 +7,12 @@ rss: true
 
 This page lists documentation changes, newest first. Each entry says who is affected and whether you need to change your integration. Corrections to the original document package are listed field by field in [Source document corrections](/source-corrections).
 
+<Update label="2026-12-03" tags={["New features"]}>
+  ## Marketplace VA and CNPJ officer verification
+
+  Select the Marketplace KYB template with `industry_type: "MARKETPLACE"` when opening a CNPJ VA. For VA and PA opened with CNPJ and `compliance_mode: 2`, include complete officer KYC with a selfie. The reference includes a Marketplace request and pending response example, plus optional `onboarding_context` for applicant and authorization evidence. [Open a Marketplace VA](/api-reference/onboarding/create-managed-account#open-a-marketplace-va)
+</Update>
+
 <Update label="2026-11-27" tags={["Improvements"]}>
   ## Reuse an AiPrise profile when opening VA and PA accounts
 

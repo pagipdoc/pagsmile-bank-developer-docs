@@ -111,9 +111,107 @@ Com HOSTED_LINK, `return_url` fica no nível superior do corpo e não pode ficar
 
 Com API_BODY, CPF exige `user_data`; CNPJ exige `business_data`. Os campos pessoais obrigatórios não podem ficar em branco, e os dados da empresa exigem nome fantasia.
 
-Siga o modelo de verificação utilizado para respostas adicionais, datas e conteúdo dos arquivos. Passar pela validação inicial dos campos não significa aprovação da verificação.
+Siga o modelo de verificação aplicável para respostas adicionais, datas e arquivos.
 
 Somente API_BODY aceita um array não vazio em `client_reference_data`. Mantenha-o dentro de `compliance_payload`, não no nível superior.
+
+### Enviar o KYC de pessoas vinculadas a um CNPJ
+
+Ao abrir uma VA ou PA para CNPJ com `compliance_mode: 2`, inclua ao menos uma pessoa com KYC completo em `compliance_payload.business_data.officers`. Toda pessoa com qualquer campo preenchido em `identity` deve informar os sete campos abaixo.
+
+| Objeto | Campos obrigatórios para a pessoa sujeita a KYC |
+| --- | --- |
+| Pessoa vinculada | `first_name`, `last_name`, `birth_date` |
+| `identity` da pessoa vinculada | `document_type`, `document_front`, `document_back`, `selfie_file` |
+
+Envie as imagens do documento e a selfie como strings Base64 ou URIs de dados Base64. Você também pode enviar `selfie_file_name`, `selfie_content_type` e `address_proof_document` em `identity`. Se faltarem dados de KYC, o código de negócio `4000` indica o campo ausente em `message`.
+
+### Abrir uma VA Marketplace
+
+Use a credencial do USER titular com a abertura de contas PSP habilitada. Envie `model: 2`, `compliance_mode: 2`, `compliance_payload.document_type: 2` e `industry_type: "MARKETPLACE"`. Informe os dados da empresa solicitante e o KYC completo da pessoa vinculada. Para usar o modelo padrão da VA, omita `industry_type` ou deixe-o em branco. Um valor não aceito ou um valor preenchido para MOR retorna `4001`.
+
+Envie dados opcionais de IP, dispositivo, localização e evidência de autorização no objeto `onboarding_context`, no nível superior. A API inclui esses dados nos registros de conformidade. A chave `onboarding_context` é reservada em `compliance_payload.client_reference_data`; seu uso nesse campo retorna `400`.
+
+Use o exemplo JSON abaixo como modelo. Substitua os dados do solicitante, as evidências de abertura e os marcadores de imagens Base64 pelos dados do seu ambiente. Use os papéis `BENEFICIAL_OWNER` e `AUTHORIZED_REPRESENTATIVE` conforme aplicável.
+
+<Accordion title="Requisição VA Marketplace (CNPJ)" icon="code">
+
+```json
+{
+  "reference_id": "va-marketplace-example-001",
+  "model": 2,
+  "compliance_mode": 2,
+  "trading_name": "Example Marketplace Store",
+  "industry_type": "MARKETPLACE",
+  "onboarding_context": {
+    "ip_address": "203.0.113.10",
+    "user_agent": "ExampleMarketplace/1.0",
+    "session_id": "example-onboarding-001",
+    "initiated_at": "2026-12-03T12:00:00Z",
+    "device_id": null,
+    "location": {
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "accuracy_meters": 25,
+      "captured_at": "2026-12-03T12:00:03Z",
+      "source": "GPS"
+    },
+    "authorization": {
+      "authorized_by_tax_id": "12345678909",
+      "method": "ELECTRONIC_ACCEPTANCE",
+      "authorized_at": "2026-12-03T12:00:10Z",
+      "evidence": {
+        "reference_id": "example-consent-001",
+        "type": "ELECTRONIC_CONSENT_RECORD"
+      }
+    }
+  },
+  "compliance_payload": {
+    "document_type": 2,
+    "tax_id": "12345678000195",
+    "legal_name": "Empresa Exemplo Ltda.",
+    "business_data": {
+      "trading_name": "Example Marketplace Store",
+      "country_code": "BR",
+      "officers": [
+        {
+          "first_name": "Example",
+          "last_name": "Representative",
+          "birth_date": "1990-01-01",
+          "document_type": 1,
+          "tax_id": "12345678909",
+          "roles": [
+            "BENEFICIAL_OWNER",
+            "AUTHORIZED_REPRESENTATIVE"
+          ],
+          "identity": {
+            "country_code": "BR",
+            "document_type": "CPF",
+            "tax_id": "12345678909",
+            "document_front": "data:image/jpeg;base64,<BASE64_DOCUMENT_FRONT>",
+            "document_back": "data:image/jpeg;base64,<BASE64_DOCUMENT_BACK>",
+            "selfie_file": "data:image/jpeg;base64,<BASE64_SELFIE>",
+            "selfie_file_name": "selfie.jpg",
+            "selfie_content_type": "image/jpeg"
+          }
+        }
+      ],
+      "business_documents": [
+        {
+          "document_type": "ARTICLES_OF_INCORPORATION",
+          "file": "data:image/jpeg;base64,<BASE64_COMPANY_DOCUMENT>",
+          "file_name": "articles-of-incorporation.jpg",
+          "content_type": "image/jpeg"
+        }
+      ]
+    }
+  }
+}
+```
+
+</Accordion>
+
+O exemplo **VA Marketplace aceita, com verificação pendente** retorna `code: 200`, `data.status: 1` (PENDING) e `verification_url` vazia. Salve a referência retornada e [consulte a conta](/pt-br/api-reference/onboarding/get-managed-account) para confirmar o status e os dados bancários antes de usá-la. Se a API retornar o código de negócio `504`, siga [Repetições e duplicidades](/pt-br/api-reference/onboarding/create-managed-account#repetições-e-duplicidades).
 
 ### Reutilizar um perfil AiPrise
 
