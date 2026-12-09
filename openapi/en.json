@@ -1104,43 +1104,6 @@
                     }
                   }
                 },
-                "vaAiPriseProfile": {
-                  "summary": "VA with an AiPrise profile (CNPJ)",
-                  "value": {
-                    "reference_id": "va-profile-example-001",
-                    "model": 2,
-                    "compliance_mode": 3,
-                    "trading_name": "Empresa Exemplo VA",
-                    "compliance_payload": {
-                      "document_type": 2,
-                      "tax_id": "12345678000195",
-                      "legal_name": "Empresa Exemplo Ltda."
-                    },
-                    "provider_session_info": {
-                      "provider_profile_id": "00000000-0000-4000-8000-000000000031"
-                    }
-                  }
-                },
-                "paAiPriseProfile": {
-                  "summary": "PA with an AiPrise profile (CNPJ)",
-                  "value": {
-                    "reference_id": "pa-profile-example-001",
-                    "model": 3,
-                    "compliance_mode": 3,
-                    "compliance_payload": {
-                      "document_type": 2,
-                      "tax_id": "12345678000276",
-                      "legal_name": "Empresa Exemplo PA Ltda."
-                    },
-                    "provider_session_info": {
-                      "provider_profile_id": "00000000-0000-4000-8000-000000000032"
-                    },
-                    "linked_account": {
-                      "ispb": "12345678",
-                      "account_number": "00000001"
-                    }
-                  }
-                },
                 "vaMarketplace": {
                   "summary": "Marketplace VA with officer KYC (CNPJ)",
                   "value": {
@@ -1305,38 +1268,6 @@
                         "result": null
                       },
                     "time": 1788835346391
-                    }
-                  },
-                  "vaAiPriseProfile": {
-                    "summary": "VA active after AiPrise profile verification",
-                    "value": {
-                      "code": 200,
-                      "message": "success",
-                      "data": {
-                        "reference_id": "va-profile-example-001",
-                        "model": 2,
-                        "status": 2,
-                        "verification_url": "",
-                        "error": null,
-                        "result": null
-                      },
-                      "time": 1795708800000
-                    }
-                  },
-                  "paAiPriseProfile": {
-                    "summary": "PA active after AiPrise profile verification",
-                    "value": {
-                      "code": 200,
-                      "message": "success",
-                      "data": {
-                        "reference_id": "pa-profile-example-001",
-                        "model": 3,
-                        "status": 2,
-                        "verification_url": "",
-                        "error": null,
-                        "result": null
-                      },
-                      "time": 1795708800000
                     }
                   },
                   "vaMarketplacePending": {
@@ -9139,16 +9070,6 @@
           "legal_name"
         ]
       },
-      "CreateManagedAccountSessionInfo": {
-        "type": "object",
-        "properties": {
-          "provider_profile_id": {
-            "type": "string",
-            "description": "The applicant's existing AiPrise profile ID. Send a nonblank value when reusing the profile.",
-            "example": "00000000-0000-4000-8000-000000000031"
-          }
-        }
-      },
       "CreateManagedAccountLinkedAccount": {
         "type": "object",
         "properties": {
@@ -9323,12 +9244,11 @@
           },
           "compliance_mode": {
             "type": "integer",
-            "description": "Verification input mode: `1` HOSTED_LINK, `2` API_BODY, `3` PROVIDER_SESSION.",
+            "description": "Verification input mode: `1` HOSTED_LINK, `2` API_BODY.",
             "example": 1,
             "enum": [
               1,
-              2,
-              3
+              2
             ]
           },
           "compliance_payload": {
@@ -9340,11 +9260,6 @@
             "type": "string",
             "description": "Return URL after hosted verification. Required and nonblank for HOSTED_LINK.",
             "example": "https://merchant.example.test/onboarding/return"
-          },
-          "provider_session_info": {
-            "type": "object",
-            "description": "To use an existing AiPrise profile in PROVIDER_SESSION (3), send a nonblank `provider_profile_id` in this object.",
-            "$ref": "#/components/schemas/CreateManagedAccountSessionInfo"
           },
           "industry_type": {
             "type": "string",
@@ -9392,12 +9307,11 @@
           },
           "compliance_mode": {
             "type": "integer",
-            "description": "Verification input mode: `1` HOSTED_LINK, `2` API_BODY, `3` PROVIDER_SESSION.",
+            "description": "Verification input mode: `1` HOSTED_LINK, `2` API_BODY.",
             "example": 1,
             "enum": [
               1,
-              2,
-              3
+              2
             ]
           },
           "compliance_payload": {
@@ -9409,11 +9323,6 @@
             "type": "string",
             "description": "Return URL after hosted verification. Required and nonblank for HOSTED_LINK.",
             "example": "https://merchant.example.test/onboarding/return"
-          },
-          "provider_session_info": {
-            "type": "object",
-            "description": "To use an existing AiPrise profile in PROVIDER_SESSION (3), send a nonblank `provider_profile_id` in this object.",
-            "$ref": "#/components/schemas/CreateManagedAccountSessionInfo"
           },
           "linked_account": {
             "type": "object",

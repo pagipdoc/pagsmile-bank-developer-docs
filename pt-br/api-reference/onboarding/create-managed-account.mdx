@@ -53,7 +53,7 @@ Assine cada nova tentativa com nonce e timestamp novos. Uma tentativa correspond
 
 ## Escolher um modelo de conta
 
-Os exemplos cobrem MOR, verificação hospedada e abertura de VA e PA com um perfil AiPrise existente. Substitua as referências, os dados do solicitante, os IDs de perfil, as URLs de retorno e os dados da conta superior pelos valores do seu ambiente.
+Os exemplos cobrem MOR, verificação hospedada e VA Marketplace. Substitua as referências, os dados do solicitante, as URLs de retorno e os dados da conta superior pelos valores do seu ambiente.
 
 <View title="MOR">
 
@@ -63,7 +63,7 @@ A MOR reutiliza as informações de conformidade aprovadas da MA superior. O USE
 
 A MA precisa de conformidade com status APPROVED ou FORCE_APPROVED, documentos de identidade válidos e evidências de aprovação disponíveis para reutilização.
 
-Omita `compliance_mode`, `compliance_payload`, `provider_session_info`, `return_url` e `linked_account`. A MOR recusa modos diferentes de zero, objetos de conformidade ou sessão, URLs de retorno não vazias e qualquer objeto de conta vinculada.
+Omita `compliance_mode`, `compliance_payload`, `return_url` e `linked_account`. A MOR recusa modos diferentes de zero, objetos de conformidade, URLs de retorno não vazias e qualquer objeto de conta vinculada.
 
 A resposta tem `verification_url` vazia. Isso não significa que a ativação terminou; confira o status da conta.
 
@@ -75,7 +75,7 @@ A resposta tem `verification_url` vazia. Isso não significa que a ativação te
 
 A VA envia seus próprios dados de verificação do solicitante. O USER titular determina a MA superior; não envie `linked_account`.
 
-Escolha HOSTED_LINK, API_BODY ou PROVIDER_SESSION. Em produção, VA aceita solicitantes com CNPJ. Sandbox também aceita CPF; essa política mais ampla não comprova elegibilidade em produção.
+Escolha HOSTED_LINK ou API_BODY. Em produção, VA aceita solicitantes com CNPJ. Sandbox também aceita CPF; essa política mais ampla não comprova elegibilidade em produção.
 
 Para uma nova VA, a tarifa de abertura é cobrada da MA superior após a criação da sessão de verificação. Uma falha na cobrança impede a criação da conta.
 
@@ -85,7 +85,7 @@ Para uma nova VA, a tarifa de abertura é cobrada da MA superior após a criaç�
 
 ### Regras da PA
 
-A PA envia seus próprios dados de verificação do solicitante. Escolha HOSTED_LINK, API_BODY ou PROVIDER_SESSION.
+A PA envia seus próprios dados de verificação do solicitante. Escolha HOSTED_LINK ou API_BODY.
 
 Envie `linked_account` com `ispb` e `account_number` em todos os modos. Nenhum dos dois campos pode ficar em branco.
 
@@ -99,13 +99,12 @@ Para uma nova PA, a tarifa de abertura é cobrada dessa conta superior direta ap
 
 ## Escolher como enviar os dados de verificação
 
-Para VA e PA, os dados básicos do solicitante ficam em `compliance_payload` nos três modos. Não envie dados de conformidade para MOR.
+Para VA e PA, inclua os dados básicos do solicitante em `compliance_payload` em ambos os modos. Não envie dados de conformidade para MOR.
 
 | Modo | O que você envia |
 | --- | --- |
 | HOSTED_LINK (`1`) | Dados do solicitante e `return_url` |
 | API_BODY (`2`) | Dados do solicitante e da verificação detalhada |
-| PROVIDER_SESSION (`3`) | Dados do solicitante e ID de um perfil AiPrise existente |
 
 Com HOSTED_LINK, `return_url` fica no nível superior do corpo e não pode ficar em branco. Use a `verification_url` retornada para concluir o envio de dados pelo link.
 
@@ -213,55 +212,6 @@ Use o exemplo JSON abaixo como modelo. Substitua os dados do solicitante, as evi
 
 O exemplo **VA Marketplace aceita, com verificação pendente** retorna `code: 200`, `data.status: 1` (PENDING) e `verification_url` vazia. Salve a referência retornada e [consulte a conta](/pt-br/api-reference/onboarding/get-managed-account) para confirmar o status e os dados bancários antes de usá-la. Se a API retornar o código de negócio `504`, siga [Repetições e duplicidades](/pt-br/api-reference/onboarding/create-managed-account#repetições-e-duplicidades).
 
-### Reutilizar um perfil AiPrise
-
-Para abrir uma VA ou PA com um perfil AiPrise existente, defina `compliance_mode` como `3` e envie o ID do perfil do solicitante em `provider_session_info.provider_profile_id`. Use um perfil do mesmo ambiente e envie `document_type`, `tax_id` e `legal_name` correspondentes em `compliance_payload`. Para PA, envie também os dois campos de `linked_account`.
-
-Copie a requisição do seu modelo de conta e substitua os valores de exemplo pelos do seu ambiente.
-
-<CodeGroup>
-
-```json VA (CNPJ)
-{
-  "reference_id": "va-profile-example-001",
-  "model": 2,
-  "compliance_mode": 3,
-  "trading_name": "Empresa Exemplo VA",
-  "compliance_payload": {
-    "document_type": 2,
-    "tax_id": "12345678000195",
-    "legal_name": "Empresa Exemplo Ltda."
-  },
-  "provider_session_info": {
-    "provider_profile_id": "00000000-0000-4000-8000-000000000031"
-  }
-}
-```
-
-```json PA (CNPJ)
-{
-  "reference_id": "pa-profile-example-001",
-  "model": 3,
-  "compliance_mode": 3,
-  "compliance_payload": {
-    "document_type": 2,
-    "tax_id": "12345678000276",
-    "legal_name": "Empresa Exemplo PA Ltda."
-  },
-  "provider_session_info": {
-    "provider_profile_id": "00000000-0000-4000-8000-000000000032"
-  },
-  "linked_account": {
-    "ispb": "12345678",
-    "account_number": "00000001"
-  }
-}
-```
-
-</CodeGroup>
-
-A API consulta a decisão atual na AiPrise. Uma `verification_url` vazia é esperada nesse fluxo. Confira `data.status` e consulte os dados da conta. A tarifa de abertura já pode ter sido cobrada quando a API retorna `code: 200` com `status: 1` (PENDING) ou `status: 5` (REJECTED).
-
 ## Tarifas de abertura
 
 A abertura de MOR, VA ou PA inclui uma tarifa configurada em BRL. A MA superior paga por MOR e VA; a conta superior direta paga por PA.
@@ -295,8 +245,6 @@ Salve `data.reference_id` e [consulte a conta](/pt-br/api-reference/onboarding/g
 ## Repetições e duplicidades
 
 Para VA e PA, o código de negócio `504` indica que o resultado do envio de conformidade é incerto, sem cobrança da tarifa de abertura. Para uma nova tentativa técnica, mantenha o mesmo `reference_id` e o corpo da requisição.
-
-Na abertura com um perfil AiPrise, confirme se o ID do perfil existe no ambiente atual. Se a consulta falhou por um ID incorreto e a solicitação ainda não tem um perfil vinculado, corrija o ID e tente novamente com o mesmo `reference_id`. Mantenha o perfil se ele já estiver vinculado à solicitação.
 
 O código de negócio `400` com esta `message` exata identifica um envio de conformidade recusado: `Compliance submission was rejected. The account creation fee was not charged. Correct the request and retry with a new reference_id.` Corrija os dados enviados e repita com um novo `reference_id`; a tarifa de abertura não foi cobrada.
 

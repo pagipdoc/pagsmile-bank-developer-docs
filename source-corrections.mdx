@@ -44,7 +44,7 @@ Each entry starts with its ID, the type of change and the place in the original 
 **`module-3-F03`** <Badge color="blue" size="sm">Added</Badge> Account features and opening requirements / MOR operating account
 
 - **Original:** Account opening business ID; you can provide a trade name and notification email address. The account reuses the master account's approved compliance information, so you do not need to submit separate entity review information
-- **Corrected:** Account opening business ID; you can provide a trade name and notification email address. The account reuses the master account's approved compliance information. Do not submit a compliance mode, an entity review payload, provider-session information, a return URL, or a parent-account selector for MOR
+- **Corrected:** Account opening business ID; you can provide a trade name and notification email address. The account reuses the master account's approved compliance information. Do not submit a compliance mode, an entity review payload, a return URL, or a parent-account selector for MOR
 
 **`module-3-F04`** <Badge color="blue" size="sm">Added</Badge> Credentials and account selection / User-level API credentials
 
@@ -170,7 +170,7 @@ Each entry starts with its ID, the type of change and the place in the original 
 **`api-36-F01`** <Badge color="blue" size="sm">Added</Badge> Behavior and handling / MOR operating account row
 
 - **Original:** Reuse the parent MA's compliance information. Do not submit a compliance mode or entity details
-- **Corrected:** Reuse the parent MA's approved compliance information. The MA must have a compliance record with APPROVED or FORCE_APPROVED status. Do not submit compliance_mode, compliance_payload, provider_session_info, return_url, or linked_account
+- **Corrected:** Reuse the parent MA's approved compliance information. The MA must have a compliance record with APPROVED or FORCE_APPROVED status. Do not submit compliance_mode, compliance_payload, return_url, or linked_account
 
 **`api-36-F02`** <Badge color="blue" size="sm">Added</Badge> Behavior and handling / PA payment account row
 
@@ -196,7 +196,7 @@ Each entry starts with its ID, the type of change and the place in the original 
 **`create-mor-F01`** <Badge color="blue" size="sm">Added</Badge> Request parameters / trading_name description
 
 - **Original:** Public-facing trade name; do not submit a corporate compliance information object
-- **Corrected:** Public-facing trade name. For MOR, omit `compliance_mode`, `compliance_payload`, `provider_session_info`, `return_url`, and `linked_account`. A nonzero compliance mode, a compliance or provider-session object, a nonblank return URL, or any linked-account object is rejected with business code 4001
+- **Corrected:** Public-facing trade name. For MOR, omit `compliance_mode`, `compliance_payload`, `return_url`, and `linked_account`. A nonzero compliance mode, a compliance object, a nonblank return URL, or any linked-account object is rejected with business code 4001
 
 **`create-mor-F02`** <Badge color="orange" size="sm">Corrected</Badge> cURL request example / introductory paragraph
 
