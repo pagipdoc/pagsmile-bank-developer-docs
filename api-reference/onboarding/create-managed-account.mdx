@@ -53,7 +53,7 @@ Sign the retry with a fresh nonce and timestamp. A matching retry reuses an alre
 
 ## Choose an account model
 
-The request and response examples cover MOR, hosted verification, and VA and PA openings with an existing AiPrise profile. Replace the sample references, applicant data, profile IDs, return URLs and parent account details with values for your environment.
+The request and response examples cover MOR, hosted verification, and Marketplace VA. Replace the sample references, applicant data, return URLs and parent account details with values for your environment.
 
 <View title="MOR">
 
@@ -63,7 +63,7 @@ MOR reuses the parent MA's approved compliance information. The owning USER dete
 
 The MA needs compliance whose status is APPROVED or FORCE_APPROVED, valid identity documents and reusable approval evidence.
 
-Omit `compliance_mode`, `compliance_payload`, `provider_session_info`, `return_url` and `linked_account`. MOR rejects nonzero compliance modes, compliance or session objects, nonblank return URLs and any linked-account object.
+Omit `compliance_mode`, `compliance_payload`, `return_url` and `linked_account`. MOR rejects nonzero compliance modes, compliance objects, nonblank return URLs and any linked-account object.
 
 The **MOR active** response example has `status: 2` (ACTIVE) and an empty `verification_url`. MOR can also return `status: 1` (PENDING). Read the status to determine whether activation is complete.
 
@@ -75,7 +75,7 @@ The **MOR active** response example has `status: 2` (ACTIVE) and an empty `verif
 
 VA submits its own applicant verification data. The owning USER determines the parent MA; do not send `linked_account`.
 
-Choose HOSTED_LINK, API_BODY or PROVIDER_SESSION. For VA, use a CNPJ applicant (`document_type: 2`), the only document type supported in production. Sandbox may also accept CPF for testing.
+Choose HOSTED_LINK or API_BODY. For VA, use a CNPJ applicant (`document_type: 2`), the only document type supported in production. Sandbox may also accept CPF for testing.
 
 The **VA hosted KYB (CNPJ)** example uses `compliance_mode: 1` and returns `status: 1` (PENDING). Send the applicant to the returned `verification_url` to complete the business verification.
 
@@ -87,7 +87,7 @@ For a new VA, the account-opening fee is collected from the parent MA after the 
 
 ### PA rules
 
-PA submits its own applicant verification data. Choose HOSTED_LINK, API_BODY or PROVIDER_SESSION. Use `document_type: 1` for individual CPF (KYC) or `document_type: 2` for company CNPJ (KYB).
+PA submits its own applicant verification data. Choose HOSTED_LINK or API_BODY. Use `document_type: 1` for individual CPF (KYC) or `document_type: 2` for company CNPJ (KYB).
 
 Send `linked_account` with both `ispb` and `account_number` in every mode. Neither field can be blank.
 
@@ -103,13 +103,12 @@ The **PA hosted KYC (CPF)** and **PA hosted KYB (CNPJ)** examples each return `s
 
 ## Choose how to submit verification
 
-For VA and PA, basic applicant details belong in `compliance_payload` in all three modes. Do not send compliance data for MOR.
+For VA and PA, include basic applicant details in `compliance_payload` with either mode. Do not send compliance data for MOR.
 
 | Mode | What you submit |
 | --- | --- |
 | HOSTED_LINK (`1`) | Applicant details and `return_url`. Direct the applicant to the returned `verification_url`. |
 | API_BODY (`2`) | Applicant details and the KYC or KYB payload that Pagsmile submits to the compliance provider. |
-| PROVIDER_SESSION (`3`) | Applicant details and an existing AiPrise profile ID. |
 
 With HOSTED_LINK, `return_url` is a top-level field and cannot be blank.
 
@@ -217,55 +216,6 @@ Use the JSON example below as a template. Replace the sample applicant details, 
 
 The **Marketplace VA accepted, verification pending** response example has `code: 200`, `data.status: 1` (PENDING) and an empty `verification_url`. Save the returned reference and [query the account](/api-reference/onboarding/get-managed-account) to confirm its status and bank account details before use. If the API returns business code `504`, follow [Retries and duplicates](/api-reference/onboarding/create-managed-account#retries-and-duplicates).
 
-### Reuse an AiPrise profile
-
-For VA or PA with an existing AiPrise profile, set `compliance_mode` to `3` and send the applicant's profile ID in `provider_session_info.provider_profile_id`. Use a profile from the same environment and send the corresponding `document_type`, `tax_id` and `legal_name` in `compliance_payload`. For PA, also send both fields in `linked_account`.
-
-Copy the request for your account model and replace the sample values with values from your environment.
-
-<CodeGroup>
-
-```json VA (CNPJ)
-{
-  "reference_id": "va-profile-example-001",
-  "model": 2,
-  "compliance_mode": 3,
-  "trading_name": "Empresa Exemplo VA",
-  "compliance_payload": {
-    "document_type": 2,
-    "tax_id": "12345678000195",
-    "legal_name": "Empresa Exemplo Ltda."
-  },
-  "provider_session_info": {
-    "provider_profile_id": "00000000-0000-4000-8000-000000000031"
-  }
-}
-```
-
-```json PA (CNPJ)
-{
-  "reference_id": "pa-profile-example-001",
-  "model": 3,
-  "compliance_mode": 3,
-  "compliance_payload": {
-    "document_type": 2,
-    "tax_id": "12345678000276",
-    "legal_name": "Empresa Exemplo PA Ltda."
-  },
-  "provider_session_info": {
-    "provider_profile_id": "00000000-0000-4000-8000-000000000032"
-  },
-  "linked_account": {
-    "ispb": "12345678",
-    "account_number": "00000001"
-  }
-}
-```
-
-</CodeGroup>
-
-The API retrieves the current AiPrise decision. An empty `verification_url` is expected in this flow. Check `data.status` and query the account for its details. The opening fee can already have been charged when the API returns `code: 200` with `status: 1` (PENDING) or `status: 5` (REJECTED).
-
 ## Read the result
 
 Every JSON business result uses HTTP `200`. When `code` is `200`, read `data.status`; acceptance alone does not prove activation.
@@ -287,8 +237,6 @@ Save `data.reference_id` and [query the account](/api-reference/onboarding/get-m
 ## Retries and duplicates
 
 For VA and PA, business code `504` means the compliance submission status is uncertain and no account-opening fee was charged. For a technical retry, keep the same `reference_id` and request body.
-
-For opening with an AiPrise profile, check that the profile ID exists in the current environment. If the lookup failed because the ID was wrong and the request has no bound profile, correct the ID and retry with the same `reference_id`. Keep any profile already bound to the request.
 
 Business code `400` with this exact `message` identifies a rejected compliance submission: `Compliance submission was rejected. The account creation fee was not charged. Correct the request and retry with a new reference_id.` Correct the submission data and retry with a new `reference_id`; no account-opening fee was charged.
 

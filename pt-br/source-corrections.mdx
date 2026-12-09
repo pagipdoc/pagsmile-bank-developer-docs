@@ -49,7 +49,7 @@ Cada registro começa com o ID, o tipo de alteração e o local na página origi
 **`module-3-F03`** <Badge color="blue" size="sm">Complementado</Badge> Account features and opening requirements / MOR operating account
 
 - **Original:** ID de negócio da abertura de conta; o nome fantasia e o e-mail para notificações são opcionais. A conta reutiliza os dados de conformidade já aprovados da conta master, sem necessidade de enviar novos dados para análise da entidade
-- **Corrigido:** ID de negócio da abertura de conta; o nome fantasia e o e-mail para notificações são opcionais. A conta reutiliza os dados de conformidade já aprovados da conta master. Para MOR, não envie método de análise, dados para análise da entidade, dados de sessão do provedor, URL de retorno nem seletor de conta superior
+- **Corrigido:** ID de negócio da abertura de conta; o nome fantasia e o e-mail para notificações são opcionais. A conta reutiliza os dados de conformidade já aprovados da conta master. Para MOR, não envie método de análise, dados para análise da entidade, URL de retorno nem seletor de conta superior
 
 **`module-3-F04`** <Badge color="blue" size="sm">Complementado</Badge> Credentials and account selection / User-level API credentials
 
@@ -124,7 +124,7 @@ Cada registro começa com o ID, o tipo de alteração e o local na página origi
 **`api-36-F01`** <Badge color="blue" size="sm">Complementado</Badge> Behavior and handling / MOR operating account row
 
 - **Original:** Reutilize os dados de conformidade da MA à qual a conta pertence. Não envie o modo de conformidade nem os dados do titular
-- **Corrigido:** Reutilize os dados de conformidade aprovados da MA superior. A MA deve ter um registro de conformidade com status APPROVED ou FORCE_APPROVED. Não envie compliance_mode, compliance_payload, provider_session_info, return_url nem linked_account
+- **Corrigido:** Reutilize os dados de conformidade aprovados da MA superior. A MA deve ter um registro de conformidade com status APPROVED ou FORCE_APPROVED. Não envie compliance_mode, compliance_payload, return_url nem linked_account
 
 **`api-36-F02`** <Badge color="blue" size="sm">Complementado</Badge> Behavior and handling / PA payment account row
 
@@ -150,7 +150,7 @@ Cada registro começa com o ID, o tipo de alteração e o local na página origi
 **`create-mor-F01`** <Badge color="blue" size="sm">Complementado</Badge> Request parameters / trading_name description
 
 - **Original:** Nome fantasia; não envie o objeto de dados de conformidade da empresa
-- **Corrigido:** Nome fantasia. Para MOR, omita `compliance_mode`, `compliance_payload`, `provider_session_info`, `return_url` e `linked_account`. Um modo de conformidade diferente de zero, um objeto de conformidade ou de sessão do provedor, uma URL de retorno não vazia ou qualquer objeto de conta vinculada é rejeitado com o código de negócio 4001
+- **Corrigido:** Nome fantasia. Para MOR, omita `compliance_mode`, `compliance_payload`, `return_url` e `linked_account`. Um modo de conformidade diferente de zero, um objeto de conformidade, uma URL de retorno não vazia ou qualquer objeto de conta vinculada é rejeitado com o código de negócio 4001
 
 **`create-mor-F02`** <Badge color="orange" size="sm">Corrigido</Badge> cURL request example / introductory paragraph
 
