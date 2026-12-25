@@ -8,7 +8,7 @@ keywords: ["/v3/onboarding/managed_accounts/create", "managed account", "MOR", "
 
 import { PlaygroundSigner } from "/snippets/playground-signer.jsx";
 
-Creates an MOR, VA or PA account under the owning USER. PA always requires a parent account in `linked_account`, regardless of the compliance mode.
+Creates an MOR, VA or PA account under the owning USER. PA uses hosted verification and requires a parent account in `linked_account`.
 
 | Credentials | Idempotency | Result |
 | --- | --- | --- |
@@ -87,9 +87,9 @@ For a new VA, the account-opening fee is collected from the parent MA after the 
 
 ### PA rules
 
-PA submits its own applicant verification data. Choose HOSTED_LINK or API_BODY. Use `document_type: 1` for individual CPF (KYC) or `document_type: 2` for company CNPJ (KYB).
+For PA, set `compliance_mode: 1` (HOSTED_LINK). Use `document_type: 1` for individual CPF (KYC) or `document_type: 2` for company CNPJ (KYB).
 
-Send `linked_account` with both `ispb` and `account_number` in every mode. Neither field can be blank.
+Send `linked_account` with both `ispb` and `account_number`. Neither field can be blank.
 
 Select the owning USER's ACTIVE MA or an ACTIVE VA directly under that MA. MOR and PA cannot be parent accounts.
 
@@ -103,12 +103,12 @@ The **PA hosted KYC (CPF)** and **PA hosted KYB (CNPJ)** examples each return `s
 
 ## Choose how to submit verification
 
-For VA and PA, include basic applicant details in `compliance_payload` with either mode. Do not send compliance data for MOR.
+Include basic applicant details in `compliance_payload` for VA and PA. Do not send compliance data for MOR.
 
-| Mode | What you submit |
-| --- | --- |
-| HOSTED_LINK (`1`) | Applicant details and `return_url`. Direct the applicant to the returned `verification_url`. |
-| API_BODY (`2`) | Applicant details and the KYC or KYB payload that Pagsmile submits to the compliance provider. |
+| Mode | Account models | What you submit |
+| --- | --- | --- |
+| HOSTED_LINK (`1`) | VA, PA | Applicant details and `return_url`. Direct the applicant to the returned `verification_url`. |
+| API_BODY (`2`) | VA | Applicant details and the KYC or KYB payload that Pagsmile submits to the compliance provider. |
 
 With HOSTED_LINK, `return_url` is a top-level field and cannot be blank.
 
@@ -120,7 +120,7 @@ Only API_BODY accepts a nonempty `client_reference_data` array. Keep it inside `
 
 ### Submit officer KYC for a CNPJ
 
-When opening a CNPJ VA or PA with `compliance_mode: 2`, include at least one person with complete KYC in `compliance_payload.business_data.officers`. Each officer with any nonblank field in `identity` must provide all seven fields below.
+When opening a CNPJ VA with `compliance_mode: 2`, include at least one person with complete KYC in `compliance_payload.business_data.officers`. Each officer with any nonblank field in `identity` must provide all seven fields below.
 
 | Object | Required fields for a KYC officer |
 | --- | --- |

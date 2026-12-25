@@ -350,6 +350,10 @@ Each entry starts with its ID, the type of change and the place in the original 
 
 [Current page](/api-reference/onboarding/create-managed-account)
 
+<Note>
+  These entries record the original PA reference. For current PA requests, use [hosted verification](/api-reference/onboarding/create-managed-account#choose-how-to-submit-verification) with `compliance_mode: 1`.
+</Note>
+
 **`create-pa-F01`** <Badge color="orange" size="sm">Corrected</Badge> Request parameters / mode2: CNPJ
 
 - **Original:** Identity document front image data; provide image content as specified by the verification template; this endpoint only checks that the required value is nonempty and does not enforce a URL format for all templates

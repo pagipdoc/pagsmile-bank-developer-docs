@@ -89,7 +89,7 @@ Consulte a variante VA e os métodos de análise em [Criar conta gerenciada](/pt
 
 Use PA para uma conta de pagamento com dados próprios do titular da conta. O corpo da análise aceita CPF de pessoa física ou CNPJ de pessoa jurídica.
 
-Envie `reference_id`, selecione PA em `model` e escolha um `compliance_mode`. Informe o tipo de documento, o CPF ou CNPJ e o nome do titular da conta.
+Envie `reference_id`, selecione PA em `model` e informe `compliance_mode: 1` (HOSTED_LINK). Informe `return_url`, o tipo de documento, o CPF ou CNPJ e o nome ou a razão social do titular. Direcione o solicitante para a `verification_url` retornada.
 
 Você também precisa enviar `linked_account` com `ispb` e `account_number`. Esses campos identificam a conta superior imediata da PA, não a nova PA.
 

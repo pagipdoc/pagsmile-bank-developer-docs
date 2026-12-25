@@ -8,7 +8,7 @@ keywords: ["/v3/onboarding/managed_accounts/create", "conta gerenciada", "MOR", 
 
 import { PlaygroundSigner } from "/snippets/playground-signer.jsx";
 
-Cria uma conta MOR, VA ou PA para o USER titular. A PA sempre exige uma conta superior em `linked_account`, independentemente do modo de conformidade.
+Cria uma conta MOR, VA ou PA para o USER titular. A PA usa verificação por link e exige uma conta superior em `linked_account`.
 
 | Credenciais | Idempotência | Resultado |
 | --- | --- | --- |
@@ -85,9 +85,9 @@ Para uma nova VA, a tarifa de abertura é cobrada da MA superior após a criaç�
 
 ### Regras da PA
 
-A PA envia seus próprios dados de verificação do solicitante. Escolha HOSTED_LINK ou API_BODY.
+Para PA, envie `compliance_mode: 1` (HOSTED_LINK). Use `document_type: 1` para pessoa física com CPF (KYC) ou `document_type: 2` para pessoa jurídica com CNPJ (KYB).
 
-Envie `linked_account` com `ispb` e `account_number` em todos os modos. Nenhum dos dois campos pode ficar em branco.
+Envie `linked_account` com `ispb` e `account_number`. Nenhum dos dois campos pode ficar em branco.
 
 Selecione a MA ACTIVE do USER titular ou uma VA ACTIVE diretamente abaixo dessa MA. MOR e PA não podem ser contas superiores.
 
@@ -99,12 +99,12 @@ Para uma nova PA, a tarifa de abertura é cobrada dessa conta superior direta ap
 
 ## Escolher como enviar os dados de verificação
 
-Para VA e PA, inclua os dados básicos do solicitante em `compliance_payload` em ambos os modos. Não envie dados de conformidade para MOR.
+Inclua os dados básicos do solicitante em `compliance_payload` para VA e PA. Não envie dados de conformidade para MOR.
 
-| Modo | O que você envia |
-| --- | --- |
-| HOSTED_LINK (`1`) | Dados do solicitante e `return_url` |
-| API_BODY (`2`) | Dados do solicitante e da verificação detalhada |
+| Modo | Modelos de conta | O que você envia |
+| --- | --- | --- |
+| HOSTED_LINK (`1`) | VA, PA | Dados do solicitante e `return_url` |
+| API_BODY (`2`) | VA | Dados do solicitante e da verificação detalhada |
 
 Com HOSTED_LINK, `return_url` fica no nível superior do corpo e não pode ficar em branco. Use a `verification_url` retornada para concluir o envio de dados pelo link.
 
@@ -116,7 +116,7 @@ Somente API_BODY aceita um array não vazio em `client_reference_data`. Mantenha
 
 ### Enviar o KYC de pessoas vinculadas a um CNPJ
 
-Ao abrir uma VA ou PA para CNPJ com `compliance_mode: 2`, inclua ao menos uma pessoa com KYC completo em `compliance_payload.business_data.officers`. Toda pessoa com qualquer campo preenchido em `identity` deve informar os sete campos abaixo.
+Ao abrir uma VA para CNPJ com `compliance_mode: 2`, inclua ao menos uma pessoa com KYC completo em `compliance_payload.business_data.officers`. Toda pessoa com qualquer campo preenchido em `identity` deve informar os sete campos abaixo.
 
 | Objeto | Campos obrigatórios para a pessoa sujeita a KYC |
 | --- | --- |

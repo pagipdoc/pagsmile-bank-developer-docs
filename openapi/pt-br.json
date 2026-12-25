@@ -8998,17 +8998,17 @@
           },
           "user_data": {
             "type": "object",
-            "description": "Dados detalhados da pessoa física. Obrigatórios para CPF com `compliance_mode` igual a `2` (API_BODY).",
+            "description": "Dados detalhados da pessoa física. Obrigatórios ao abrir uma VA para CPF com `compliance_mode: 2` (API_BODY).",
             "$ref": "#/components/schemas/CreateManagedAccountUserData"
           },
           "business_data": {
             "type": "object",
-            "description": "Dados detalhados da empresa. Obrigatórios para CNPJ com `compliance_mode` igual a `2` (API_BODY).",
+            "description": "Dados detalhados da empresa. Obrigatórios ao abrir uma VA para CNPJ com `compliance_mode: 2` (API_BODY).",
             "$ref": "#/components/schemas/CreateManagedAccountBusinessData"
           },
           "client_reference_data": {
             "type": "array",
-            "description": "Dados de referência opcionais para API_BODY. Um array não vazio é recusado nos outros modos.",
+            "description": "Dados de referência opcionais para VA com API_BODY. Um array não vazio é recusado com HOSTED_LINK.",
             "items": {
               "$ref": "#/components/schemas/CreateManagedAccountClientReferenceEntry"
             }
@@ -9257,21 +9257,20 @@
           },
           "compliance_mode": {
             "type": "integer",
-            "description": "Modo de envio dos dados de verificação: `1` HOSTED_LINK, `2` API_BODY.",
+            "description": "PA aceita apenas `1` (HOSTED_LINK).",
             "example": 1,
             "enum": [
-              1,
-              2
+              1
             ]
           },
           "compliance_payload": {
             "type": "object",
-            "description": "Dados de verificação do solicitante. Obrigatórios para VA e PA em todos os modos.",
+            "description": "Dados básicos do solicitante para a verificação por link. Informe `document_type`, `tax_id` e `legal_name`.",
             "$ref": "#/components/schemas/CreateManagedAccountCompliancePayload"
           },
           "return_url": {
             "type": "string",
-            "description": "URL de retorno após a verificação hospedada. Obrigatória e não vazia para HOSTED_LINK.",
+            "description": "URL de retorno após a verificação por link. Não pode ficar em branco.",
             "example": "https://merchant.example.test/onboarding/return"
           },
           "linked_account": {
@@ -9284,12 +9283,13 @@
           }
         },
         "title": "PA",
-        "description": "Requisição PA. `linked_account` é obrigatório em todos os modos de conformidade.",
+        "description": "Requisição de PA com verificação por link. Informe `linked_account` para identificar a conta superior direta.",
         "required": [
           "reference_id",
           "model",
           "compliance_mode",
           "compliance_payload",
+          "return_url",
           "linked_account"
         ]
       },

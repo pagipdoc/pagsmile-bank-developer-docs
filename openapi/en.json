@@ -9048,17 +9048,17 @@
           },
           "user_data": {
             "type": "object",
-            "description": "Detailed personal data. Required for CPF with `compliance_mode` equal to `2` (API_BODY).",
+            "description": "Detailed personal data. Required when opening a CPF VA with `compliance_mode: 2` (API_BODY).",
             "$ref": "#/components/schemas/CreateManagedAccountUserData"
           },
           "business_data": {
             "type": "object",
-            "description": "Detailed company data. Required for CNPJ with `compliance_mode` equal to `2` (API_BODY).",
+            "description": "Detailed company data. Required when opening a CNPJ VA with `compliance_mode: 2` (API_BODY).",
             "$ref": "#/components/schemas/CreateManagedAccountBusinessData"
           },
           "client_reference_data": {
             "type": "array",
-            "description": "Optional client reference data for API_BODY. A nonempty array is rejected in other modes.",
+            "description": "Optional client reference data for VA using API_BODY. A nonempty array is rejected with HOSTED_LINK.",
             "items": {
               "$ref": "#/components/schemas/CreateManagedAccountClientReferenceEntry"
             }
@@ -9307,21 +9307,20 @@
           },
           "compliance_mode": {
             "type": "integer",
-            "description": "Verification input mode: `1` HOSTED_LINK, `2` API_BODY.",
+            "description": "PA supports only `1` (HOSTED_LINK).",
             "example": 1,
             "enum": [
-              1,
-              2
+              1
             ]
           },
           "compliance_payload": {
             "type": "object",
-            "description": "Applicant verification data. Required for VA and PA in every mode.",
+            "description": "Basic applicant details for hosted verification. Provide `document_type`, `tax_id` and `legal_name`.",
             "$ref": "#/components/schemas/CreateManagedAccountCompliancePayload"
           },
           "return_url": {
             "type": "string",
-            "description": "Return URL after hosted verification. Required and nonblank for HOSTED_LINK.",
+            "description": "Return URL after hosted verification. Must not be blank.",
             "example": "https://merchant.example.test/onboarding/return"
           },
           "linked_account": {
@@ -9334,12 +9333,13 @@
           }
         },
         "title": "PA",
-        "description": "PA request. `linked_account` is required in every compliance mode.",
+        "description": "PA request using hosted verification. Provide `linked_account` to identify the direct parent.",
         "required": [
           "reference_id",
           "model",
           "compliance_mode",
           "compliance_payload",
+          "return_url",
           "linked_account"
         ]
       },
