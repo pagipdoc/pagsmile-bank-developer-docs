@@ -89,7 +89,7 @@ See [Create managed account](/api-reference/onboarding/create-managed-account) f
 
 Use PA for a payment account with its own account-holder information. The compliance payload supports an individual CPF or a business CNPJ.
 
-Send `reference_id`, select PA in `model`, and choose a `compliance_mode`. Provide the account holder's document type, taxpayer ID and name.
+Send `reference_id`, select PA in `model`, and set `compliance_mode: 1` (HOSTED_LINK). Provide `return_url` and the account holder's document type, taxpayer ID and legal name. Direct the applicant to the returned `verification_url`.
 
 You must also send `linked_account` with both `ispb` and `account_number`. These identify the PA's direct parent, not the new PA.
 

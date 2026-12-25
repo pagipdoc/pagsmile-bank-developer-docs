@@ -304,6 +304,10 @@ Cada registro começa com o ID, o tipo de alteração e o local na página origi
 
 [Página atual](/pt-br/api-reference/onboarding/create-managed-account)
 
+<Note>
+  Os itens abaixo registram a referência original de PA. Nas requisições atuais de PA, use [verificação por link](/pt-br/api-reference/onboarding/create-managed-account#escolher-como-enviar-os-dados-de-verificação) com `compliance_mode: 1`.
+</Note>
+
 **`create-pa-F01`** <Badge color="orange" size="sm">Corrigido</Badge> Request parameters / mode2: CNPJ
 
 - **Original:** Dados da imagem da frente do documento; forneça o conteúdo da imagem conforme o modelo de verificação. Atualmente, este endpoint verifica apenas se o campo obrigatório não está vazio. O formato de URL não é exigido para todos os modelos

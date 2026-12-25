@@ -103,6 +103,15 @@ test("English and pt-BR expose the same protocol structure", () => {
   assert.deepEqual(protocol(locales[0].spec), protocol(locales[1].spec));
 });
 
+test("managed-account requests advertise the correct verification modes for PA and VA", () => {
+  for (const { spec, specFile } of locales) {
+    const { CreateManagedAccountPARequest: pa, CreateManagedAccountVARequest: va } = spec.components.schemas;
+    assert.deepEqual(pa.properties.compliance_mode.enum, [1], specFile);
+    assert(pa.required.includes("return_url"), `${specFile}: PA requires a hosted verification return URL`);
+    assert.deepEqual(va.properties.compliance_mode.enum, [1, 2], specFile);
+  }
+});
+
 test("public OpenAPI references resolve inside their own file", () => {
   for (const { spec, specFile } of locales) {
     visit(spec, (value) => {

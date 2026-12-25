@@ -40,7 +40,7 @@ Siga a navegação de **Chaves Pix** para **Recebimentos**, **Contas e saldos** 
   <Step title="Criar a conta gerenciada">
     Assine a requisição com a credencial do USER titular. Guarde o `reference_id` retornado para consultar a conta depois.
 
-    A criação de MOR reutiliza os dados de conformidade aprovados da MA superior, sem iniciar uma nova análise. VA e PA enviam os dados do próprio solicitante pelo [link de verificação ou pela API](/pt-br/api-reference/onboarding/create-managed-account#escolher-como-enviar-os-dados-de-verificação).
+    A criação de MOR reutiliza os dados de conformidade aprovados da MA superior, sem iniciar uma nova análise. Para VA, escolha [verificação por link ou envio pela API](/pt-br/api-reference/onboarding/create-managed-account#escolher-como-enviar-os-dados-de-verificação). Para PA, use a verificação por link com `compliance_mode: 1`.
 
     Para uma solicitação Marketplace com CNPJ, consulte [Abrir uma VA Marketplace](/pt-br/api-reference/onboarding/create-managed-account#abrir-uma-va-marketplace) para enviar os dados da empresa e o KYC obrigatório da pessoa vinculada.
   </Step>
