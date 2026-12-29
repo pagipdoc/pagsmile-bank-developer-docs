@@ -48,7 +48,7 @@ If the processing window is closed and a future active window is available, an a
 
 ## Read the result
 
-All JSON business results return HTTP `200`. Read `code` before using `data`; only unreadable bodies or invalid JSON return HTTP `400` with plain text.
+All JSON business results return HTTP `200`. Read `code` before using `data`; unreadable bodies or invalid JSON return HTTP `400` with a sanitized JSON envelope.
 
 When `code` is `200`, save `data.txn_id` and the original `merchant_order_id`. Use the saved transaction ID to [query the payment](/api-reference/payout/get-payment-status).
 

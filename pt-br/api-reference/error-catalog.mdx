@@ -15,9 +15,10 @@ Todo resultado de negócio em JSON retorna HTTP 200 com `code`, `message`, `data
 | --- | --- | --- |
 | HTTP 200, `code` é `200` | Chamada à API bem-sucedida | Confira os critérios de conclusão do endpoint. |
 | HTTP 200, `code` difere de `200` | Erro de negócio, validação, autenticação ou sistema | Trate o código de negócio abaixo. |
-| HTTP 400, corpo `text/plain` | Corpo ilegível ou JSON inválido | Corrija o corpo da requisição. |
+| HTTP 400, envelope JSON | Corpo ilegível ou JSON inválido (`Invalid JSON request` ou `Invalid request`) | Corrija o corpo da requisição. |
 | HTTP 403, corpo `text/plain` `error code: 1010` | A borda da rede bloqueou o cliente antes da API | Envie um `User-Agent` descritivo, como `your-app/1.0`. |
 | HTTP 404, 405 ou 307 | Caminho desconhecido, método diferente de `POST` ou barra final | Use `POST` e o caminho documentado exato. |
+| HTTP 413, envelope JSON | Corpo da requisição excede o limite de 20 MB (`POST /v3/onboarding/managed_accounts/create`) | Reduza o tamanho do payload (como imagens de documentos em Base64) e reenvie. |
 | HTTP 500, corpo `text/plain` como `system error` | Falha inesperada do servidor; resultado da operação original desconhecido | Consulte a operação original antes de reenviar. |
 | Timeout ou perda de conexão | Resultado desconhecido | Consulte a operação original antes de reenviar. |
 

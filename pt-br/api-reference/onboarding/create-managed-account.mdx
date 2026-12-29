@@ -32,6 +32,8 @@ Cria uma conta MOR, VA ou PA para o USER titular. A PA usa verificação por lin
 
 Assine exatamente o corpo JSON que você envia. Veja os cabeçalhos obrigatórios e as regras de IP em [Assinar requisições](/pt-br/environments-and-credentials#assinar-requisições).
 
+Mantenha o corpo total da requisição dentro do limite de 20 MB (20.000.000 bytes), incluindo documentos de identidade e selfies codificados em Base64. Requisições maiores são rejeitadas antes da criação da conta com HTTP `413` e envelope JSON (`code: 413`, `message: "Request body exceeds the 20 MB limit"`), sem cobrança da tarifa de abertura.
+
 Para receber atualizações de conformidade de VA ou PA, cadastre a URL do callback antes de enviar a requisição de criação. Consulte [Configuração dos callbacks KYB](/pt-br/api-reference/onboarding/kyb-callbacks#antes-de-receber-callbacks).
 
 ### Tarifas de abertura de conta

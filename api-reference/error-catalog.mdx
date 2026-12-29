@@ -15,9 +15,10 @@ Every JSON business result returns HTTP 200 with `code`, `message`, `data` and `
 | --- | --- | --- |
 | HTTP 200, `code` is `200` | API call succeeded | Check the endpoint's completion criteria. |
 | HTTP 200, `code` differs from `200` | Business, validation, authentication or system error | Handle the business code below. |
-| HTTP 400, `text/plain` body | Unreadable body or invalid JSON | Correct the request body. |
+| HTTP 400, JSON envelope | Unreadable body or invalid JSON (`Invalid JSON request` or `Invalid request`) | Correct the request body. |
 | HTTP 403, `text/plain` body `error code: 1010` | Network edge blocked the client before the API | Send a descriptive `User-Agent`, such as `your-app/1.0`. |
 | HTTP 404, 405 or 307 | Unknown path, a method other than `POST`, or a trailing slash | Use `POST` and the exact documented path. |
+| HTTP 413, JSON envelope | Request body exceeds the 20 MB limit (`POST /v3/onboarding/managed_accounts/create`) | Reduce the payload size (such as Base64-encoded document images) and resend. |
 | HTTP 500, `text/plain` body such as `system error` | Unexpected server failure; original operation outcome unknown | Query the original operation before resubmitting. |
 | Timeout or connection loss | Result unknown | Query the original operation before resubmitting. |
 

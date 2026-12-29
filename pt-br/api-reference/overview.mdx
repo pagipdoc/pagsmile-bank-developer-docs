@@ -33,7 +33,7 @@ Os resultados JSON usam o envelope `{code, message, data, time}`.
 
 Todos os resultados JSON retornam HTTP `200`, inclusive erros de validação, autenticação, negócio e sistema. Um `code` de `400` ou `500` não é o status HTTP.
 
-Corpos que não podem ser lidos e JSON inválido retornam HTTP `400` com corpo `text/plain`. Trate esses erros de transporte separadamente do envelope JSON.
+Corpos que não podem ser lidos e JSON inválido retornam HTTP `400` com um envelope JSON sanitizado (`Invalid JSON request` ou `Invalid request`). Trate HTTP `400` separadamente dos erros de negócio com HTTP `200`.
 
 Uma falha inesperada do servidor pode retornar HTTP `500` com corpo `text/plain`, como `system error`. Não interprete esse corpo como o envelope JSON. Em operações que movimentam recursos, consulte o resultado original antes de reenviar.
 

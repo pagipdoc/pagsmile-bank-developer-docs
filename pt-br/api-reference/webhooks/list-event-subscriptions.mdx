@@ -58,7 +58,7 @@ Os campos retornados `account_number`, `subscription_id` e `suspend_reason` são
 
 ## Interpretar o resultado
 
-Os resultados de negócio em JSON retornam HTTP 200. Leia `code` antes de usar `data`; JSON inválido retorna HTTP 400 com texto simples.
+Os resultados de negócio em JSON retornam HTTP 200. Leia `code` antes de usar `data`; JSON inválido retorna HTTP 400 com um envelope JSON sanitizado.
 
 | Status | Significado | O que comprova | Próximo passo |
 | --- | --- | --- | --- |

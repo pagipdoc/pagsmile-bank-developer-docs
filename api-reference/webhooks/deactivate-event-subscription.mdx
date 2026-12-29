@@ -58,7 +58,7 @@ The response timestamp `deleted_at` records when the success response was produc
 
 After a timeout or network error, query the subscription before you retry. Use [Update event subscription](/api-reference/webhooks/update-event-subscription) to reactivate it.
 
-All JSON business results return HTTP 200. A response whose `code` is `4004004` means the subscription was not found; invalid JSON returns HTTP 400 with plain text.
+All JSON business results return HTTP 200. A response whose `code` is `4004004` means the subscription was not found; invalid JSON returns HTTP 400 with a sanitized JSON envelope.
 
 ## Try it in the Playground
 

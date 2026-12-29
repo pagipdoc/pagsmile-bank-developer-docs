@@ -1259,7 +1259,7 @@
                     }
                   },
                   "vaHosted": {
-                  "summary": "VA hosted KYB (CNPJ)",
+                    "summary": "VA hosted KYB (CNPJ)",
                     "value": {
                       "code": 200,
                       "message": "success",
@@ -1267,23 +1267,23 @@
                         "reference_id": "va-example-001",
                         "model": 2,
                         "status": 1,
-                      "verification_url": "https://verify.example.test/?business_onboarding_session_id=00000000-0000-4000-8000-000000000001",
+                        "verification_url": "https://verify.example.test/?business_onboarding_session_id=00000000-0000-4000-8000-000000000001",
                         "error": null,
                         "result": null
                       },
-                    "time": 1788835341031
+                      "time": 1788835341031
                     }
                   },
                   "paHosted": {
-                  "summary": "PA hosted KYC (CPF)",
+                    "summary": "PA hosted KYC (CPF)",
                     "value": {
                       "code": 200,
                       "message": "success",
                       "data": {
-                      "reference_id": "pa-kyc-example-001",
-                      "model": 3,
-                      "status": 1,
-                      "verification_url": "https://verify.example.test/?verification_session_id=00000000-0000-4000-8000-000000000002",
+                        "reference_id": "pa-kyc-example-001",
+                        "model": 3,
+                        "status": 1,
+                        "verification_url": "https://verify.example.test/?verification_session_id=00000000-0000-4000-8000-000000000002",
                         "error": null,
                         "result": null
                       },
@@ -1299,11 +1299,11 @@
                         "reference_id": "pa-kyb-example-001",
                         "model": 3,
                         "status": 1,
-                      "verification_url": "https://verify.example.test/?business_onboarding_session_id=00000000-0000-4000-8000-000000000003",
+                        "verification_url": "https://verify.example.test/?business_onboarding_session_id=00000000-0000-4000-8000-000000000003",
                         "error": null,
                         "result": null
                       },
-                    "time": 1788835346391
+                      "time": 1788835346391
                     }
                   },
                   "vaMarketplacePending": {
@@ -1394,6 +1394,9 @@
           },
           "400": {
             "$ref": "#/components/responses/TransportError"
+          },
+          "413": {
+            "$ref": "#/components/responses/RequestTooLarge"
           }
         },
         "x-codeSamples": [
@@ -13169,7 +13172,7 @@
               },
               "interest": {
                 "type": "object",
-              "description": "Late-payment interest settings.",
+                "description": "Late-payment interest settings.",
                 "required": [
                   "calculation_method",
                   "value"
@@ -17627,13 +17630,53 @@
     },
     "responses": {
       "TransportError": {
-        "description": "The request never reached business logic: the body could not be read or is not valid JSON. The body is plain text, not the JSON envelope.",
+        "description": "The request never reached business logic: the body could not be read or is not valid JSON. Returns a sanitized JSON envelope.",
         "content": {
-          "text/plain": {
+          "application/json": {
             "schema": {
-              "type": "string"
+              "$ref": "#/components/schemas/Envelope"
             },
-            "example": "invalid character '}' looking for beginning of object key string"
+            "examples": {
+              "invalidJson": {
+                "summary": "Invalid JSON request body",
+                "value": {
+                  "code": 400,
+                  "message": "Invalid JSON request",
+                  "data": null,
+                  "time": 1791792000000
+                }
+              },
+              "unreadableBody": {
+                "summary": "Unreadable request body",
+                "value": {
+                  "code": 400,
+                  "message": "Invalid request",
+                  "data": null,
+                  "time": 1791792000000
+                }
+              }
+            }
+          }
+        }
+      },
+      "RequestTooLarge": {
+        "description": "The request body exceeds the 20 MB (20,000,000 bytes) limit before account creation or fee collection.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Envelope"
+            },
+            "examples": {
+              "bodyExceeds20MB": {
+                "summary": "Request body exceeds the 20 MB limit",
+                "value": {
+                  "code": 413,
+                  "message": "Request body exceeds the 20 MB limit",
+                  "data": null,
+                  "time": 1791792000000
+                }
+              }
+            }
           }
         }
       }

@@ -1344,6 +1344,9 @@
           },
           "400": {
             "$ref": "#/components/responses/TransportError"
+          },
+          "413": {
+            "$ref": "#/components/responses/RequestTooLarge"
           }
         },
         "x-codeSamples": [
@@ -13119,7 +13122,7 @@
               },
               "interest": {
                 "type": "object",
-              "description": "Configuração de juros por atraso.",
+                "description": "Configuração de juros por atraso.",
                 "required": [
                   "calculation_method",
                   "value"
@@ -17577,13 +17580,53 @@
     },
     "responses": {
       "TransportError": {
-        "description": "A requisição não chegou à lógica de negócio: o corpo não pôde ser lido ou não é JSON válido. O corpo é texto simples, não o envelope JSON.",
+        "description": "A requisição não chegou à lógica de negócio: o corpo não pôde ser lido ou não é JSON válido. Retorna um envelope JSON sanitizado.",
         "content": {
-          "text/plain": {
+          "application/json": {
             "schema": {
-              "type": "string"
+              "$ref": "#/components/schemas/Envelope"
             },
-            "example": "invalid character '}' looking for beginning of object key string"
+            "examples": {
+              "invalidJson": {
+                "summary": "Corpo de requisição com JSON inválido",
+                "value": {
+                  "code": 400,
+                  "message": "Invalid JSON request",
+                  "data": null,
+                  "time": 1791792000000
+                }
+              },
+              "unreadableBody": {
+                "summary": "Corpo de requisição ilegível",
+                "value": {
+                  "code": 400,
+                  "message": "Invalid request",
+                  "data": null,
+                  "time": 1791792000000
+                }
+              }
+            }
+          }
+        }
+      },
+      "RequestTooLarge": {
+        "description": "O corpo da requisição excede o limite de 20 MB (20.000.000 bytes) antes da criação da conta ou cobrança de tarifa.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Envelope"
+            },
+            "examples": {
+              "bodyExceeds20MB": {
+                "summary": "Corpo da requisição excede o limite de 20 MB",
+                "value": {
+                  "code": 413,
+                  "message": "Request body exceeds the 20 MB limit",
+                  "data": null,
+                  "time": 1791792000000
+                }
+              }
+            }
           }
         }
       }
