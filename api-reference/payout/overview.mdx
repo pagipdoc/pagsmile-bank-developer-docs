@@ -75,9 +75,9 @@ Treat a timeout, a lost response or an HTTP 5xx response as an unknown payment r
 
 JSON business results, including system errors, return HTTP 200. Read the envelope's `code` and `message`; do not confuse a business error code with an HTTP status.
 
-Retain the original order and payment identifiers. Query the original [payment status](/api-reference/payout/get-payment-status) before considering another submission. Do not create a new payment while the original outcome remains unknown.
+Retain the original order and payment identifiers. Query the original payment before considering another submission. If you only have the original `merchant_order_id`, use [Get payment details](/api-reference/payout/get-payment-details). Do not create a new payment while the original outcome remains unknown.
 
-Use `data.txn_id` when the submission response includes it. If you use the [statement](/api-reference/accounts/get-account-statement), select the entry that matches the payment, not the first entry.
+Use `data.txn_id` from the submission response to query [payment status](/api-reference/payout/get-payment-status). If you use the [statement](/api-reference/accounts/get-account-statement), select the entry that matches the payment, not the first entry.
 
 If you cannot identify the original payment, contact support before considering another submission.
 

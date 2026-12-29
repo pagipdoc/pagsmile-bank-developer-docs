@@ -85,9 +85,9 @@ A duplicate returns `4001013` with message `merchant_order_id already exists`; i
 
 If confirmation times out or returns a system error, query the original payment before another submission.
 
-Payment details requires a saved `txn_id` or `settlement_id`; an order ID alone is insufficient. Use the `settlement_id` saved from initialization together with the original `merchant_order_id` if you did not receive a transaction ID.
+Query [payment details](/api-reference/payout/get-payment-details) with the original `merchant_order_id`. You can also use a saved `txn_id` or the `settlement_id` from initialization.
 
-Without either identifier, match the original payment to its [account statement](/api-reference/accounts/get-account-statement) or contact support with the original order ID and `xxx-log-id`. Do not submit a replacement while the outcome remains unknown.
+If the lookup does not resolve the outcome, match the original payment to its [account statement](/api-reference/accounts/get-account-statement) or contact support with the original order ID and `xxx-log-id`. Do not submit a replacement while the outcome remains unknown.
 
 Sign each attempt with a new `X-Nonce` and `X-Timestamp`. Include the response header `xxx-log-id` when you contact support.
 

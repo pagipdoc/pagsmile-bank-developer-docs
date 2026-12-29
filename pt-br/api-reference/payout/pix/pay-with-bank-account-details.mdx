@@ -68,9 +68,9 @@ Após timeout, erro de rede ou erro de sistema, confirme o resultado do pagament
 
 <AccordionGroup>
   <Accordion title="O resultado é desconhecido" icon="clock-rotate-left">
-    Após timeout, erro de rede ou erro de sistema, consulte os [detalhes do pagamento](/pt-br/api-reference/payout/get-payment-details) com um `txn_id` ou `settlement_id` salvo. Você também pode enviar o `merchant_order_id` original, mas o ID do pedido não basta sozinho.
+    Após timeout, erro de rede ou erro de sistema, consulte os [detalhes do pagamento](/pt-br/api-reference/payout/get-payment-details) com o `merchant_order_id` original. Você também pode usar um `txn_id` ou `settlement_id` salvo.
 
-    Se você não recebeu nenhum desses identificadores, localize o lançamento correspondente no [extrato da conta](/pt-br/api-reference/accounts/get-account-statement) para recuperar seu `txn_id`. Se não encontrar um lançamento correspondente, contate o suporte com o ID do pedido original e o cabeçalho de resposta `xxx-log-id`. Não crie outro pagamento enquanto o resultado original for desconhecido.
+    Se a consulta não esclarecer o resultado, localize o lançamento correspondente no [extrato da conta](/pt-br/api-reference/accounts/get-account-statement). Se não encontrar esse lançamento, contate o suporte com o ID do pedido original e o cabeçalho de resposta `xxx-log-id`. Não crie outro pagamento enquanto o resultado original for desconhecido.
   </Accordion>
   <Accordion title="O ID do pedido já está reservado" icon="clone">
     IDs de pedido reservados ficam protegidos por 48 horas. Reutilizar um deles retorna o código `4001013` com a mensagem `merchant_order_id already exists`, não a resposta de sucesso original. Consulte o pagamento original.
