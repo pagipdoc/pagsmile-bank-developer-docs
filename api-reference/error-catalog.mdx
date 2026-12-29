@@ -89,11 +89,15 @@ For account-scoped calls, check `X-ISPB` and `X-Account-Number` against the [cre
     | `4001090` | `PIX key has already been linked` | Key is already registered. | Check the account's existing keys before retrying. |
     | `4001094` | `PIX key has already been linked by a third party, please unbind it manually and try again` | Key is linked elsewhere. | Resolve the existing link before retrying. |
     | `4001096` | `The PIX key you provided is no longer valid or has been deleted. Please check and try again.` | Key is no longer usable. | Obtain a valid key from the payee. |
+    | `4001097` | `This Pix key is blocked for this account.` | Payee key is blocked for the payer account. | Resolve the block before retrying. |
+    | `5001097` | `Unable to check this Pix key. Please try again.` | Payer-account key block check is unavailable. | Retry the check later. Query first if a payment submission result is uncertain. |
     | `4004029` | `Too many requests` | Pix key lookup is rate-limited. | Reduce lookup attempts and wait before retrying. |
+
+    Both `4001097` and `5001097` use HTTP 200. Read the JSON business code.
 
     During Pix key payment initiation, `4001001` can also return `The operation could not be completed due to fraud-related restrictions associated with the user, account, or entry.`
 
-    For `4004029`, lookup messages can be `You have reached our limit for invalid pix keys. Please try again later` or `Too many PIX key lookup attempts. Please wait and try again later.`
+    For `4004029`, lookup messages can be `You have reached our limit for invalid pix keys. Please try again later` or `Too many PIX key lookup attempts. Please wait and try again later.` A payment-network rate limit can also return `PIX directory lookup is temporarily rate limited by the payment network. Please try again later.`
 
     Use [Create Pix key](/api-reference/pix-keys/create-pix-key) for registration rules and [Initialize Pix key payment](/api-reference/payout/pix/initialize-pix-key-payment) for payment lookup rules.
   </Accordion>

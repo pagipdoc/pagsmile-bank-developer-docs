@@ -68,7 +68,7 @@ Omitting the direction filter or sending `0` includes both groups. A completed i
 
 Amounts are decimal strings in BRL, for example `"10.50"`. The endpoint does not add a negative sign to debit amounts.
 
-`is_credit` compares the payee's document number with the authenticated entity's document number. For accounts sharing a document, confirm direction from `payer` and `payee` account details.
+`is_credit` is true when the payee's ISPB and account number both match the queried account. Accounts sharing the same CPF/CNPJ are distinguished by their bank and account identifiers.
 
 Do not sum statement amounts to calculate the account's available balance. Use the [balance endpoint](/api-reference/accounts/get-account-balance).
 

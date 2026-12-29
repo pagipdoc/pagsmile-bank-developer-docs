@@ -84,6 +84,10 @@ Assine cada tentativa com novos `X-Nonce` e `X-Timestamp`. O nonce é consumido 
 
 Para erros de negócio, leia `code` no JSON da resposta HTTP 200. Informe o cabeçalho de resposta `xxx-log-id` nas solicitações de suporte.
 
+Uma chave Pix bloqueada para a conta pagadora retorna `4001097`. Resolva o bloqueio antes de tentar novamente. Se a verificação estiver indisponível, `5001097` indica uma falha de verificação que permite nova tentativa. Ambos são erros de negócio em uma resposta JSON com HTTP 200. Se o resultado do envio estiver incerto, consulte o pagamento original antes de repetir.
+
+Limites de frequência de consulta também podem retornar `4004029` com `PIX directory lookup is temporarily rate limited by the payment network. Please try again later.` Aguarde antes de tentar novamente.
+
 ## Testar no Playground
 
 <Accordion title="Assinar uma requisição do Playground" icon="pen-nib">

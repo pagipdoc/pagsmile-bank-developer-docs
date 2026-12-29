@@ -592,7 +592,7 @@
       "post": {
         "operationId": "confirmPixKeyPayment",
         "summary": "Confirm Pix key payment",
-        "description": "Submits a Pix key payment for asynchronous processing using an initialization reference and returns its order ID, transaction ID and status.",
+        "description": "Submits a Pix key payment for asynchronous processing using an initialization reference and returns its order ID, transaction ID and status. A payer-account Pix key block returns business code `4001097`; an unavailable block check returns `5001097`. Both use an HTTP 200 JSON response.",
         "tags": [
           "Pix payouts"
         ],
@@ -683,6 +683,24 @@
                   },
                   "signatureInvalid": {
                     "$ref": "#/components/examples/AuthSignatureInvalid"
+                  },
+                  "accountKeyBlocked": {
+                    "summary": "This Pix key is blocked for this account.",
+                    "value": {
+                      "code": 4001097,
+                      "message": "This Pix key is blocked for this account.",
+                      "data": null,
+                      "time": 1794326400000
+                    }
+                  },
+                  "accountKeyCheckUnavailable": {
+                    "summary": "Unable to check this Pix key. Please try again.",
+                    "value": {
+                      "code": 5001097,
+                      "message": "Unable to check this Pix key. Please try again.",
+                      "data": null,
+                      "time": 1794326400000
+                    }
                   }
                 }
               }
@@ -730,7 +748,7 @@
       "post": {
         "operationId": "confirmQrCodePayment",
         "summary": "Confirm QR code payment",
-        "description": "Submits a Pix QR code payment using the initialization reference and returns the transaction identifier and recorded status.",
+        "description": "Submits a Pix QR code payment using the initialization reference and returns the transaction identifier and recorded status. A payer-account Pix key block returns business code `4001097`; an unavailable block check returns `5001097`. Both use an HTTP 200 JSON response.",
         "tags": [
           "Pix payouts"
         ],
@@ -830,6 +848,24 @@
                   },
                   "signatureInvalid": {
                     "$ref": "#/components/examples/AuthSignatureInvalid"
+                  },
+                  "accountKeyBlocked": {
+                    "summary": "This Pix key is blocked for this account.",
+                    "value": {
+                      "code": 4001097,
+                      "message": "This Pix key is blocked for this account.",
+                      "data": null,
+                      "time": 1794326400000
+                    }
+                  },
+                  "accountKeyCheckUnavailable": {
+                    "summary": "Unable to check this Pix key. Please try again.",
+                    "value": {
+                      "code": 5001097,
+                      "message": "Unable to check this Pix key. Please try again.",
+                      "data": null,
+                      "time": 1794326400000
+                    }
                   }
                 }
               }
@@ -4575,7 +4611,7 @@
       "post": {
         "operationId": "initializePixKeyPayment",
         "summary": "Initialize Pix key payment",
-        "description": "Looks up a Pix key and returns payee details and a reference valid for one minute, without submitting a payment.",
+        "description": "Looks up a Pix key and returns payee details and a reference valid for one minute, without submitting a payment. A payer-account Pix key block returns business code `4001097`; an unavailable block check returns `5001097`. Both use an HTTP 200 JSON response. Available Pix allowance is checked before the payee key lookup when quota information is available; insufficient allowance returns `4001998`. For CPF/CNPJ keys, the corresponding payee document-type allowance is checked. Payment-network lookup throttling returns `4004029` with `PIX directory lookup is temporarily rate limited by the payment network. Please try again later.`.",
         "tags": [
           "Pix payouts"
         ],
@@ -4677,6 +4713,42 @@
                   },
                   "signatureInvalid": {
                     "$ref": "#/components/examples/AuthSignatureInvalid"
+                  },
+                  "accountKeyBlocked": {
+                    "summary": "This Pix key is blocked for this account.",
+                    "value": {
+                      "code": 4001097,
+                      "message": "This Pix key is blocked for this account.",
+                      "data": null,
+                      "time": 1794326400000
+                    }
+                  },
+                  "accountKeyCheckUnavailable": {
+                    "summary": "Unable to check this Pix key. Please try again.",
+                    "value": {
+                      "code": 5001097,
+                      "message": "Unable to check this Pix key. Please try again.",
+                      "data": null,
+                      "time": 1794326400000
+                    }
+                  },
+                  "providerRateLimited": {
+                    "summary": "Payment-network lookup rate limit",
+                    "value": {
+                      "code": 4004029,
+                      "message": "PIX directory lookup is temporarily rate limited by the payment network. Please try again later.",
+                      "data": null,
+                      "time": 1794326400000
+                    }
+                  },
+                  "allowanceInsufficient": {
+                    "summary": "Insufficient Pix allowance",
+                    "value": {
+                      "code": 4001998,
+                      "message": "Daily limit reached",
+                      "data": null,
+                      "time": 1794326400000
+                    }
                   }
                 }
               }
@@ -4724,7 +4796,7 @@
       "post": {
         "operationId": "initializeQrCodePayment",
         "summary": "Initialize QR code payment",
-        "description": "Resolves a Pix QR code and returns its payee, amount and a five-minute payment confirmation reference.",
+        "description": "Resolves a Pix QR code and returns its payee, amount and a five-minute payment confirmation reference. A payer-account Pix key block returns business code `4001097`; an unavailable block check returns `5001097`. Both use an HTTP 200 JSON response. Available Pix allowance is checked before the payee key lookup when quota information is available; insufficient allowance returns `4001998`. For CPF/CNPJ keys, the corresponding payee document-type allowance is checked. Payment-network lookup throttling returns `4004029` with `PIX directory lookup is temporarily rate limited by the payment network. Please try again later.`.",
         "tags": [
           "Pix payouts"
         ],
@@ -4882,6 +4954,42 @@
                   },
                   "signatureInvalid": {
                     "$ref": "#/components/examples/AuthSignatureInvalid"
+                  },
+                  "accountKeyBlocked": {
+                    "summary": "This Pix key is blocked for this account.",
+                    "value": {
+                      "code": 4001097,
+                      "message": "This Pix key is blocked for this account.",
+                      "data": null,
+                      "time": 1794326400000
+                    }
+                  },
+                  "accountKeyCheckUnavailable": {
+                    "summary": "Unable to check this Pix key. Please try again.",
+                    "value": {
+                      "code": 5001097,
+                      "message": "Unable to check this Pix key. Please try again.",
+                      "data": null,
+                      "time": 1794326400000
+                    }
+                  },
+                  "providerRateLimited": {
+                    "summary": "Payment-network lookup rate limit",
+                    "value": {
+                      "code": 4004029,
+                      "message": "PIX directory lookup is temporarily rate limited by the payment network. Please try again later.",
+                      "data": null,
+                      "time": 1794326400000
+                    }
+                  },
+                  "allowanceInsufficient": {
+                    "summary": "Insufficient Pix allowance",
+                    "value": {
+                      "code": 4001998,
+                      "message": "Daily limit reached",
+                      "data": null,
+                      "time": 1794326400000
+                    }
                   }
                 }
               }
@@ -11244,7 +11352,7 @@
           "is_credit": {
             "type": "boolean",
             "example": true,
-            "description": "True when the payee's document number matches the authenticated entity's document number. This is a document match, not an account-number comparison. For transfers between accounts sharing a document, compare `payer` and `payee` account details with the target account."
+            "description": "True when the payee bank code (ISPB) and account number both match the queried account. Accounts sharing the same CPF/CNPJ are distinguished by their bank and account identifiers."
           },
           "txn_status": {
             "type": "integer",

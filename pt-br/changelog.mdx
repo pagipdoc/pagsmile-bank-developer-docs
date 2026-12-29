@@ -7,6 +7,16 @@ rss: true
 
 Esta página lista as alterações da documentação, das mais recentes para as mais antigas. Cada entrada diz quem é afetado e se você precisa mudar a sua integração. As correções do pacote original de documentos estão listadas campo a campo em [Correções do documento de origem](/pt-br/source-corrections).
 
+<Update label="2026-12-29" tags={["Correções de contrato"]}>
+  ## Direção do extrato, verificações Pix e validação de requisições
+
+  O campo `is_credit` do extrato passa a considerar o ISPB e o número da conta consultada, inclusive em transferências entre contas com o mesmo CPF/CNPJ.
+
+  As referências Pix documentam bloqueios de chave por conta pagadora (`4001097`), falhas na verificação do bloqueio (`5001097`), limites de consulta da rede de pagamentos (`4004029`) e verificações de limite na inicialização (`4001998`). Leia o código de negócio e consulte um pagamento de resultado incerto antes de repetir o envio.
+
+  Requisições com JSON inválido retornam um envelope JSON sanitizado com HTTP `400` (`Invalid JSON request`) em vez de texto simples, e `POST /v3/onboarding/managed_accounts/create` rejeita corpos maiores que 20 MB com HTTP `413`.
+</Update>
+
 <Update label="2026-12-29" tags={["Novos recursos"]}>
   ## Consultar detalhes de um pagamento de saída pelo ID do pedido
 
