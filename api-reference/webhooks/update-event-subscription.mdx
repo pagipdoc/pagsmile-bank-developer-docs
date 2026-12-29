@@ -64,7 +64,7 @@ Use `1` (ACTIVE) to enable the subscription or `2` (INACTIVE) to disable it. A s
 
 ## Read the result
 
-All JSON business results return HTTP 200. Read `code` before you use `data`; invalid JSON returns HTTP 400 with plain text.
+All JSON business results return HTTP 200. Read `code` before you use `data`; invalid JSON returns HTTP 400 with a sanitized JSON envelope.
 
 | Status | Meaning | What it proves | Next step |
 | --- | --- | --- | --- |

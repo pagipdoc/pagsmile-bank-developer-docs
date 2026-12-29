@@ -91,6 +91,8 @@ Se a consulta não esclarecer o resultado, localize o pagamento original no [ext
 
 Assine cada tentativa com novos `X-Nonce` e `X-Timestamp`. Informe o cabeçalho de resposta `xxx-log-id` ao entrar em contato com o suporte.
 
+Uma chave Pix bloqueada para a conta pagadora retorna `4001097`. Resolva o bloqueio antes de tentar novamente. Se a verificação estiver indisponível, `5001097` indica uma falha de verificação que permite nova tentativa. Ambos são erros de negócio em uma resposta JSON com HTTP 200. Se o resultado do envio estiver incerto, consulte o pagamento original antes de repetir.
+
 ## Testar no Playground
 
 Substitua a referência do exemplo por uma retornada na inicialização. Atualize a data do pedido e o valor, depois assine o corpo final da requisição.

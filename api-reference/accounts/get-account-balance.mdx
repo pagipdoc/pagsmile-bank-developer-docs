@@ -76,7 +76,7 @@ The remaining blocked amount can then include MED blocks. Do not treat it as a c
 
 You can repeat this query after a timeout or network failure. Sign each attempt with a new `X-Nonce` and `X-Timestamp`.
 
-All JSON business results use HTTP `200`; read `code` before using `data`. Unreadable bodies and invalid JSON return HTTP `400` with plain text.
+All JSON business results use HTTP `200`; read `code` before using `data`. Unreadable bodies and invalid JSON return HTTP `400` with a sanitized JSON envelope.
 
 For account-target failures, check the credential type, ownership and both account headers. See the [error catalog](/api-reference/error-catalog) for business and authentication errors.
 

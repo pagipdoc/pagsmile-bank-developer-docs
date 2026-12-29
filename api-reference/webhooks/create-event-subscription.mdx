@@ -60,7 +60,7 @@ After a timeout or network error, query the subscription before you retry. A cre
 
 ## Read the result
 
-All JSON business results return HTTP 200. Read `code` before you use `data`; invalid JSON returns HTTP 400 with plain text.
+All JSON business results return HTTP 200. Read `code` before you use `data`; invalid JSON returns HTTP 400 with a sanitized JSON envelope.
 
 | Status | Meaning | What it proves | Next step |
 | --- | --- | --- | --- |

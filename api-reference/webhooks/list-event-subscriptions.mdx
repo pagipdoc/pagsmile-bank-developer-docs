@@ -58,7 +58,7 @@ The returned `account_number`, `subscription_id` and `suspend_reason` are empty 
 
 ## Read the result
 
-All JSON business results return HTTP 200. Read `code` before you use `data`; invalid JSON returns HTTP 400 with plain text.
+All JSON business results return HTTP 200. Read `code` before you use `data`; invalid JSON returns HTTP 400 with a sanitized JSON envelope.
 
 | Status | Meaning | What it proves | Next step |
 | --- | --- | --- | --- |

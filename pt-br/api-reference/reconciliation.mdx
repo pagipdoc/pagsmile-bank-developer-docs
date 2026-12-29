@@ -58,9 +58,9 @@ Todos os resultados de negócio em JSON usam HTTP 200. Leia `code` antes de `dat
   <Step title="Relacione os registros com seus pedidos">
     Relacione cada lançamento pela conta e pelos identificadores da transação. Depois, compare `amount`, `payer`, `payee` e `txn_status`.
 
-    `is_credit` compara o documento do recebedor com o documento da conta consultada. Ele não compara os identificadores bancários ou de conta.
+    `is_credit` compara o ISPB e o número da conta do recebedor com a conta consultada. Ambos devem corresponder para que o lançamento seja um crédito.
 
-    Quando pagador e recebedor compartilham o mesmo CPF ou CNPJ, determine a direção pelos identificadores bancários e de conta dos participantes. Compare esses identificadores com a conta selecionada; não use apenas `is_credit`.
+    A mesma comparação por conta vale quando pagador e recebedor compartilham um CPF/CNPJ. Use os dados dos participantes para conciliar a conta e a transação correspondentes.
 
     Use aritmética decimal para os montantes em strings de BRL, como `"10.50"`.
 

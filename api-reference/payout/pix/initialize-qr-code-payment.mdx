@@ -70,6 +70,12 @@ Sign each attempt with a new `X-Nonce` and `X-Timestamp`. Include the response h
 
 Repeated lookups of invalid keys can reach the Pix directory limit, which returns `4004029`. The limit can also affect other accounts at the same institution. Wait before trying again; do not assume a fixed retry interval.
 
+A Pix key blocked for the payer account returns `4001097`. Resolve the block before trying again. If the block check is unavailable, `5001097` indicates a retryable check failure. Both are business errors in an HTTP 200 JSON response. If a payment submission result is uncertain, query the original payment before retrying.
+
+Lookup rate limits can also return `4004029` with `PIX directory lookup is temporarily rate limited by the payment network. Please try again later.` Wait before retrying.
+
+When Pix allowance information is available, initialization checks it before the payee key lookup. Insufficient allowance returns `4001998`. CPF/CNPJ keys select the corresponding payee document-type allowance. Confirmation still applies its own allowance checks.
+
 ## Try it in the Playground
 
 Replace the fictitious sample with the complete Base64 payment text from your own Sandbox QR code before you send the request.

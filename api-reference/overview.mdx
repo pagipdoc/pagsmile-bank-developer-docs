@@ -33,7 +33,7 @@ JSON results use the envelope `{code, message, data, time}`.
 
 All JSON results return HTTP `200`, including validation, authentication, business and system errors. A business `code` of `400` or `500` is not the HTTP status.
 
-Unreadable bodies and invalid JSON return HTTP `400` with a `text/plain` body. Handle these transport errors separately from the JSON envelope.
+Unreadable bodies and invalid JSON return HTTP `400` with a sanitized JSON envelope (`Invalid JSON request` or `Invalid request`). Handle HTTP `400` separately from HTTP `200` business errors.
 
 An unexpected server failure can return HTTP `500` with a `text/plain` body such as `system error`. Do not parse it as the JSON envelope. For a money-moving operation, query the original result before resubmitting.
 

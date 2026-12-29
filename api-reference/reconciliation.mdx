@@ -58,9 +58,9 @@ All JSON business results use HTTP 200. Read `code` before `data`; when `code` i
   <Step title="Match records to your orders">
     Match each entry by account and transaction identifiers, then compare `amount`, `payer`, `payee` and `txn_status`.
 
-    `is_credit` compares the payee's document with the queried account's document. It does not compare bank or account identifiers.
+    `is_credit` compares the payee's ISPB and account number with the queried account. Both identifiers must match for the entry to be a credit.
 
-    When payer and payee share the same CPF/CNPJ, determine direction by matching their bank and account identifiers to the selected account. Do not rely on `is_credit` alone.
+    The same account-based comparison applies when payer and payee share a CPF/CNPJ. Use the participant details to reconcile the matching account and transaction.
 
     Use decimal arithmetic for amount strings in BRL, such as `"10.50"`.
 

@@ -91,6 +91,8 @@ If the lookup does not resolve the outcome, match the original payment to its [a
 
 Sign each attempt with a new `X-Nonce` and `X-Timestamp`. Include the response header `xxx-log-id` when you contact support.
 
+A Pix key blocked for the payer account returns `4001097`. Resolve the block before trying again. If the block check is unavailable, `5001097` indicates a retryable check failure. Both are business errors in an HTTP 200 JSON response. If a payment submission result is uncertain, query the original payment before retrying.
+
 ## Try it in the Playground
 
 Replace the sample reference with one returned by initialization. Update the order date and amount, then sign the final request body.

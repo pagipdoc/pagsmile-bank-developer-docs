@@ -68,7 +68,7 @@ Omitir o filtro de direção ou enviar `0` inclui os dois grupos. Um pagamento r
 
 Os montantes são strings decimais em BRL, por exemplo `"10.50"`. O endpoint não acrescenta um sinal negativo aos montantes de débito.
 
-`is_credit` compara o documento do recebedor com o da entidade autenticada. Para contas com o mesmo documento, confirme a direção pelos dados das contas em `payer` e `payee`.
+`is_credit` é true quando o ISPB e o número da conta do recebedor correspondem à conta consultada. Contas com o mesmo CPF/CNPJ são diferenciadas pelos identificadores bancários e de conta.
 
 Não some os montantes do extrato para calcular o saldo disponível da conta. Use o [endpoint de saldo](/pt-br/api-reference/accounts/get-account-balance).
 

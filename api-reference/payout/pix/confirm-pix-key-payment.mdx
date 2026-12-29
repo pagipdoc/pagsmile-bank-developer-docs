@@ -88,6 +88,8 @@ For business errors, read `code` in the HTTP 200 JSON response. Include the `xxx
 
 Sign each new request with new `X-Nonce` and `X-Timestamp` values. See [authentication errors](/api-reference/error-catalog#authentication-errors).
 
+A Pix key blocked for the payer account returns `4001097`. Resolve the block before trying again. If the block check is unavailable, `5001097` indicates a retryable check failure. Both are business errors in an HTTP 200 JSON response. If a payment submission result is uncertain, query the original payment before retrying.
+
 ## Try it in the Playground
 
 Replace the sample reference with your initialization result. Update the order ID to the current UTC date and choose a unique suffix.

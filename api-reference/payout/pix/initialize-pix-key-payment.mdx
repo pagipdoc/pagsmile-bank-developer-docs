@@ -84,6 +84,10 @@ Sign each attempt with new `X-Nonce` and `X-Timestamp` values. A nonce is consum
 
 For business errors, read `code` in the HTTP 200 JSON response. Include the `xxx-log-id` response header in support requests.
 
+A Pix key blocked for the payer account returns `4001097`. Resolve the block before trying again. If the block check is unavailable, `5001097` indicates a retryable check failure. Both are business errors in an HTTP 200 JSON response. If a payment submission result is uncertain, query the original payment before retrying.
+
+Lookup rate limits can also return `4004029` with `PIX directory lookup is temporarily rate limited by the payment network. Please try again later.` Wait before retrying.
+
 ## Try it in the Playground
 
 <Accordion title="Sign a Playground request" icon="pen-nib">

@@ -70,6 +70,12 @@ Assine cada tentativa com novos `X-Nonce` e `X-Timestamp`. Informe o cabeçalho 
 
 Consultas repetidas de chaves inválidas podem atingir o limite do diretório Pix, que retorna `4004029`. O limite também pode afetar outras contas da mesma instituição. Aguarde antes de tentar novamente; não presuma um intervalo fixo.
 
+Uma chave Pix bloqueada para a conta pagadora retorna `4001097`. Resolva o bloqueio antes de tentar novamente. Se a verificação estiver indisponível, `5001097` indica uma falha de verificação que permite nova tentativa. Ambos são erros de negócio em uma resposta JSON com HTTP 200. Se o resultado do envio estiver incerto, consulte o pagamento original antes de repetir.
+
+Limites de frequência de consulta também podem retornar `4004029` com `PIX directory lookup is temporarily rate limited by the payment network. Please try again later.` Aguarde antes de tentar novamente.
+
+Quando os dados do limite Pix estão disponíveis, a inicialização os verifica antes de consultar a chave do recebedor. Limite insuficiente retorna `4001998`. Chaves CPF/CNPJ selecionam o limite correspondente ao tipo de documento do recebedor. A confirmação também aplica suas próprias verificações de limite.
+
 ## Testar no Playground
 
 Antes de enviar a requisição, substitua o exemplo fictício pelo texto completo do pagamento em Base64 de um QR Code do seu próprio Sandbox.

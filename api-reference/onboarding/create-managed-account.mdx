@@ -32,6 +32,8 @@ Creates an MOR, VA or PA account under the owning USER. PA uses hosted verificat
 
 Sign the exact JSON body you send. See [Sign requests](/environments-and-credentials#sign-requests) for required headers and IP allowlist rules.
 
+Keep the total request body within 20 MB (20,000,000 bytes), including Base64-encoded identity documents and selfies. Larger requests are rejected before account creation with HTTP `413` and a JSON envelope (`code: 413`, `message: "Request body exceeds the 20 MB limit"`), without charging the account-opening fee.
+
 To receive compliance updates for VA or PA, register your callback URL before sending the creation request. [Set up KYB callbacks](/api-reference/onboarding/kyb-callbacks#before-you-receive-callbacks)
 
 ### Account-opening fees

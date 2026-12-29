@@ -7,6 +7,16 @@ rss: true
 
 This page lists documentation changes, newest first. Each entry says who is affected and whether you need to change your integration. Corrections to the original document package are listed field by field in [Source document corrections](/source-corrections).
 
+<Update label="2026-12-29" tags={["Contract corrections"]}>
+  ## Statement direction, Pix checks, and request validation
+
+  Statement `is_credit` now follows the queried account's ISPB and account number, including transfers between accounts sharing a CPF/CNPJ.
+
+  Pix payment references document payer-account key blocks (`4001097`), unavailable block checks (`5001097`), payment-network lookup throttling (`4004029`), and initialization allowance checks (`4001998`). Read the business code and query an uncertain payment before retrying submission.
+
+  Invalid JSON requests return a sanitized HTTP `400` JSON envelope (`Invalid JSON request`) instead of plain text, and `POST /v3/onboarding/managed_accounts/create` rejects request bodies larger than 20 MB with HTTP `413`.
+</Update>
+
 <Update label="2026-12-29" tags={["New features"]}>
   ## Look up outgoing payment details by merchant order ID
 

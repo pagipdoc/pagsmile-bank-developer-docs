@@ -15,9 +15,10 @@ Todo resultado de negócio em JSON retorna HTTP 200 com `code`, `message`, `data
 | --- | --- | --- |
 | HTTP 200, `code` é `200` | Chamada à API bem-sucedida | Confira os critérios de conclusão do endpoint. |
 | HTTP 200, `code` difere de `200` | Erro de negócio, validação, autenticação ou sistema | Trate o código de negócio abaixo. |
-| HTTP 400, corpo `text/plain` | Corpo ilegível ou JSON inválido | Corrija o corpo da requisição. |
+| HTTP 400, envelope JSON | Corpo ilegível ou JSON inválido (`Invalid JSON request` ou `Invalid request`) | Corrija o corpo da requisição. |
 | HTTP 403, corpo `text/plain` `error code: 1010` | A borda da rede bloqueou o cliente antes da API | Envie um `User-Agent` descritivo, como `your-app/1.0`. |
 | HTTP 404, 405 ou 307 | Caminho desconhecido, método diferente de `POST` ou barra final | Use `POST` e o caminho documentado exato. |
+| HTTP 413, envelope JSON | Corpo da requisição excede o limite de 20 MB (`POST /v3/onboarding/managed_accounts/create`) | Reduza o tamanho do payload (como imagens de documentos em Base64) e reenvie. |
 | HTTP 500, corpo `text/plain` como `system error` | Falha inesperada do servidor; resultado da operação original desconhecido | Consulte a operação original antes de reenviar. |
 | Timeout ou perda de conexão | Resultado desconhecido | Consulte a operação original antes de reenviar. |
 
@@ -89,11 +90,15 @@ Nas chamadas com escopo de conta, confira `X-ISPB` e `X-Account-Number` conforme
     | `4001090` | `PIX key has already been linked` | Chave já cadastrada. | Confira as chaves da conta antes de tentar novamente. |
     | `4001094` | `PIX key has already been linked by a third party, please unbind it manually and try again` | Chave vinculada a outra conta. | Resolva o vínculo existente antes de tentar novamente. |
     | `4001096` | `The PIX key you provided is no longer valid or has been deleted. Please check and try again.` | Chave não pode mais ser usada. | Solicite uma chave válida ao recebedor. |
+    | `4001097` | `Esta chave Pix está bloqueada para esta conta.` | Chave do recebedor bloqueada para a conta pagadora. | Resolva o bloqueio antes de tentar novamente. |
+    | `5001097` | `Não foi possível verificar esta chave Pix. Tente novamente.` | Verificação do bloqueio de chave indisponível. | Tente novamente mais tarde. Consulte primeiro se o resultado do envio estiver incerto. |
     | `4004029` | `Too many requests` | Consulta de chave Pix limitada por frequência. | Reduza as consultas e aguarde antes de tentar novamente. |
+
+    Tanto `4001097` quanto `5001097` usam HTTP 200. Leia o código de negócio no JSON.
 
     Na inicialização de pagamento por chave Pix, `4001001` também pode retornar `The operation could not be completed due to fraud-related restrictions associated with the user, account, or entry.`
 
-    Para `4004029`, as mensagens de consulta podem ser `You have reached our limit for invalid pix keys. Please try again later` ou `Too many PIX key lookup attempts. Please wait and try again later.`
+    Para `4004029`, as mensagens de consulta podem ser `You have reached our limit for invalid pix keys. Please try again later` ou `Too many PIX key lookup attempts. Please wait and try again later.` Um limite aplicado pela rede de pagamentos também pode retornar `PIX directory lookup is temporarily rate limited by the payment network. Please try again later.`
 
     Veja as regras de cadastro em [Criar chave Pix](/pt-br/api-reference/pix-keys/create-pix-key) e de consulta para pagamento em [Inicializar pagamento por chave Pix](/pt-br/api-reference/payout/pix/initialize-pix-key-payment).
   </Accordion>

@@ -88,6 +88,8 @@ Para erros de negócio, leia `code` no JSON da resposta HTTP 200. Informe o cabe
 
 Assine cada nova requisição com novos `X-Nonce` e `X-Timestamp`. Veja [erros de autenticação](/pt-br/api-reference/error-catalog#erros-de-autenticação).
 
+Uma chave Pix bloqueada para a conta pagadora retorna `4001097`. Resolva o bloqueio antes de tentar novamente. Se a verificação estiver indisponível, `5001097` indica uma falha de verificação que permite nova tentativa. Ambos são erros de negócio em uma resposta JSON com HTTP 200. Se o resultado do envio estiver incerto, consulte o pagamento original antes de repetir.
+
 ## Testar no Playground
 
 Substitua a referência de exemplo pelo resultado da sua inicialização. Atualize o ID do pedido com a data UTC atual e escolha um sufixo único.

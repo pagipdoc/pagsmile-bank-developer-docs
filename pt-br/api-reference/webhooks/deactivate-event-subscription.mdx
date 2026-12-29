@@ -58,7 +58,7 @@ O timestamp `deleted_at` da resposta indica quando a resposta de sucesso foi ger
 
 Após timeout ou erro de rede, consulte a assinatura antes de repetir. Use [Atualizar assinatura de eventos](/pt-br/api-reference/webhooks/update-event-subscription) para reativá-la.
 
-Os resultados de negócio em JSON retornam HTTP 200. Uma resposta com `code` igual a `4004004` indica assinatura não encontrada; JSON inválido retorna HTTP 400 com texto simples.
+Os resultados de negócio em JSON retornam HTTP 200. Uma resposta com `code` igual a `4004004` indica assinatura não encontrada; JSON inválido retorna HTTP 400 com um envelope JSON sanitizado.
 
 ## Testar no Playground
 

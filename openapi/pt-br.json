@@ -592,7 +592,7 @@
       "post": {
         "operationId": "confirmPixKeyPayment",
         "summary": "Confirmar pagamento via chave Pix",
-        "description": "Envia um pagamento via chave Pix para processamento assíncrono com uma referência de inicialização e retorna ID do pedido, ID da transação e status.",
+        "description": "Envia um pagamento via chave Pix para processamento assíncrono com uma referência de inicialização e retorna ID do pedido, ID da transação e status. O bloqueio da chave Pix para a conta pagadora retorna o código de negócio `4001097`; uma falha na verificação do bloqueio retorna `5001097`. Ambos usam uma resposta JSON com HTTP 200.",
         "tags": [
           "Pagamentos Pix"
         ],
@@ -683,6 +683,24 @@
                   },
                   "signatureInvalid": {
                     "$ref": "#/components/examples/AuthSignatureInvalid"
+                  },
+                  "accountKeyBlocked": {
+                    "summary": "Esta chave Pix está bloqueada para esta conta.",
+                    "value": {
+                      "code": 4001097,
+                      "message": "Esta chave Pix está bloqueada para esta conta.",
+                      "data": null,
+                      "time": 1794326400000
+                    }
+                  },
+                  "accountKeyCheckUnavailable": {
+                    "summary": "Não foi possível verificar esta chave Pix. Tente novamente.",
+                    "value": {
+                      "code": 5001097,
+                      "message": "Não foi possível verificar esta chave Pix. Tente novamente.",
+                      "data": null,
+                      "time": 1794326400000
+                    }
                   }
                 }
               }
@@ -730,7 +748,7 @@
       "post": {
         "operationId": "confirmQrCodePayment",
         "summary": "Confirmar pagamento via QR Code",
-        "description": "Envia um pagamento Pix por QR Code com a referência de inicialização e retorna o identificador da transação e o status registrado.",
+        "description": "Envia um pagamento Pix por QR Code com a referência de inicialização e retorna o identificador da transação e o status registrado. O bloqueio da chave Pix para a conta pagadora retorna o código de negócio `4001097`; uma falha na verificação do bloqueio retorna `5001097`. Ambos usam uma resposta JSON com HTTP 200.",
         "tags": [
           "Pagamentos Pix"
         ],
@@ -830,6 +848,24 @@
                   },
                   "signatureInvalid": {
                     "$ref": "#/components/examples/AuthSignatureInvalid"
+                  },
+                  "accountKeyBlocked": {
+                    "summary": "Esta chave Pix está bloqueada para esta conta.",
+                    "value": {
+                      "code": 4001097,
+                      "message": "Esta chave Pix está bloqueada para esta conta.",
+                      "data": null,
+                      "time": 1794326400000
+                    }
+                  },
+                  "accountKeyCheckUnavailable": {
+                    "summary": "Não foi possível verificar esta chave Pix. Tente novamente.",
+                    "value": {
+                      "code": 5001097,
+                      "message": "Não foi possível verificar esta chave Pix. Tente novamente.",
+                      "data": null,
+                      "time": 1794326400000
+                    }
                   }
                 }
               }
@@ -1308,6 +1344,9 @@
           },
           "400": {
             "$ref": "#/components/responses/TransportError"
+          },
+          "413": {
+            "$ref": "#/components/responses/RequestTooLarge"
           }
         },
         "x-codeSamples": [
@@ -4525,7 +4564,7 @@
       "post": {
         "operationId": "initializePixKeyPayment",
         "summary": "Inicializar pagamento via chave Pix",
-        "description": "Consulta uma chave Pix e retorna dados do recebedor e uma referência válida por um minuto, sem enviar um pagamento.",
+        "description": "Consulta uma chave Pix e retorna dados do recebedor e uma referência válida por um minuto, sem enviar um pagamento. O bloqueio da chave Pix para a conta pagadora retorna o código de negócio `4001097`; uma falha na verificação do bloqueio retorna `5001097`. Ambos usam uma resposta JSON com HTTP 200. Quando os dados de limite estão disponíveis, o limite Pix disponível é verificado antes da consulta da chave do recebedor; limite insuficiente retorna `4001998`. Para chaves CPF/CNPJ, é verificado o limite correspondente ao tipo de documento do recebedor. Uma limitação de consulta pela rede de pagamentos retorna `4004029` com `PIX directory lookup is temporarily rate limited by the payment network. Please try again later.`.",
         "tags": [
           "Pagamentos Pix"
         ],
@@ -4627,6 +4666,42 @@
                   },
                   "signatureInvalid": {
                     "$ref": "#/components/examples/AuthSignatureInvalid"
+                  },
+                  "accountKeyBlocked": {
+                    "summary": "Esta chave Pix está bloqueada para esta conta.",
+                    "value": {
+                      "code": 4001097,
+                      "message": "Esta chave Pix está bloqueada para esta conta.",
+                      "data": null,
+                      "time": 1794326400000
+                    }
+                  },
+                  "accountKeyCheckUnavailable": {
+                    "summary": "Não foi possível verificar esta chave Pix. Tente novamente.",
+                    "value": {
+                      "code": 5001097,
+                      "message": "Não foi possível verificar esta chave Pix. Tente novamente.",
+                      "data": null,
+                      "time": 1794326400000
+                    }
+                  },
+                  "providerRateLimited": {
+                    "summary": "Limite de consulta da rede de pagamentos",
+                    "value": {
+                      "code": 4004029,
+                      "message": "PIX directory lookup is temporarily rate limited by the payment network. Please try again later.",
+                      "data": null,
+                      "time": 1794326400000
+                    }
+                  },
+                  "allowanceInsufficient": {
+                    "summary": "Limite Pix insuficiente",
+                    "value": {
+                      "code": 4001998,
+                      "message": "Daily limit reached",
+                      "data": null,
+                      "time": 1794326400000
+                    }
                   }
                 }
               }
@@ -4674,7 +4749,7 @@
       "post": {
         "operationId": "initializeQrCodePayment",
         "summary": "Inicializar pagamento via QR Code",
-        "description": "Consulta um QR Code Pix e retorna o recebedor, o valor e uma referência de confirmação válida por cinco minutos.",
+        "description": "Consulta um QR Code Pix e retorna o recebedor, o valor e uma referência de confirmação válida por cinco minutos. O bloqueio da chave Pix para a conta pagadora retorna o código de negócio `4001097`; uma falha na verificação do bloqueio retorna `5001097`. Ambos usam uma resposta JSON com HTTP 200. Quando os dados de limite estão disponíveis, o limite Pix disponível é verificado antes da consulta da chave do recebedor; limite insuficiente retorna `4001998`. Para chaves CPF/CNPJ, é verificado o limite correspondente ao tipo de documento do recebedor. Uma limitação de consulta pela rede de pagamentos retorna `4004029` com `PIX directory lookup is temporarily rate limited by the payment network. Please try again later.`.",
         "tags": [
           "Pagamentos Pix"
         ],
@@ -4832,6 +4907,42 @@
                   },
                   "signatureInvalid": {
                     "$ref": "#/components/examples/AuthSignatureInvalid"
+                  },
+                  "accountKeyBlocked": {
+                    "summary": "Esta chave Pix está bloqueada para esta conta.",
+                    "value": {
+                      "code": 4001097,
+                      "message": "Esta chave Pix está bloqueada para esta conta.",
+                      "data": null,
+                      "time": 1794326400000
+                    }
+                  },
+                  "accountKeyCheckUnavailable": {
+                    "summary": "Não foi possível verificar esta chave Pix. Tente novamente.",
+                    "value": {
+                      "code": 5001097,
+                      "message": "Não foi possível verificar esta chave Pix. Tente novamente.",
+                      "data": null,
+                      "time": 1794326400000
+                    }
+                  },
+                  "providerRateLimited": {
+                    "summary": "Limite de consulta da rede de pagamentos",
+                    "value": {
+                      "code": 4004029,
+                      "message": "PIX directory lookup is temporarily rate limited by the payment network. Please try again later.",
+                      "data": null,
+                      "time": 1794326400000
+                    }
+                  },
+                  "allowanceInsufficient": {
+                    "summary": "Limite Pix insuficiente",
+                    "value": {
+                      "code": 4001998,
+                      "message": "Daily limit reached",
+                      "data": null,
+                      "time": 1794326400000
+                    }
                   }
                 }
               }
@@ -11194,7 +11305,7 @@
           "is_credit": {
             "type": "boolean",
             "example": true,
-            "description": "É true quando o documento do recebedor corresponde ao documento da entidade autenticada. A comparação usa o documento, não o número da conta. Em transferências entre contas com o mesmo documento, compare os dados de `payer` e `payee` com a conta-alvo."
+            "description": "É true quando o código bancário (ISPB) e o número da conta do recebedor correspondem à conta consultada. Contas com o mesmo CPF/CNPJ são diferenciadas pelos identificadores bancários e de conta."
           },
           "txn_status": {
             "type": "integer",
@@ -13011,7 +13122,7 @@
               },
               "interest": {
                 "type": "object",
-              "description": "Configuração de juros por atraso.",
+                "description": "Configuração de juros por atraso.",
                 "required": [
                   "calculation_method",
                   "value"
@@ -17469,13 +17580,53 @@
     },
     "responses": {
       "TransportError": {
-        "description": "A requisição não chegou à lógica de negócio: o corpo não pôde ser lido ou não é JSON válido. O corpo é texto simples, não o envelope JSON.",
+        "description": "A requisição não chegou à lógica de negócio: o corpo não pôde ser lido ou não é JSON válido. Retorna um envelope JSON sanitizado.",
         "content": {
-          "text/plain": {
+          "application/json": {
             "schema": {
-              "type": "string"
+              "$ref": "#/components/schemas/Envelope"
             },
-            "example": "invalid character '}' looking for beginning of object key string"
+            "examples": {
+              "invalidJson": {
+                "summary": "Corpo de requisição com JSON inválido",
+                "value": {
+                  "code": 400,
+                  "message": "Invalid JSON request",
+                  "data": null,
+                  "time": 1791792000000
+                }
+              },
+              "unreadableBody": {
+                "summary": "Corpo de requisição ilegível",
+                "value": {
+                  "code": 400,
+                  "message": "Invalid request",
+                  "data": null,
+                  "time": 1791792000000
+                }
+              }
+            }
+          }
+        }
+      },
+      "RequestTooLarge": {
+        "description": "O corpo da requisição excede o limite de 20 MB (20.000.000 bytes) antes da criação da conta ou cobrança de tarifa.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Envelope"
+            },
+            "examples": {
+              "bodyExceeds20MB": {
+                "summary": "Corpo da requisição excede o limite de 20 MB",
+                "value": {
+                  "code": 413,
+                  "message": "Request body exceeds the 20 MB limit",
+                  "data": null,
+                  "time": 1791792000000
+                }
+              }
+            }
           }
         }
       }
