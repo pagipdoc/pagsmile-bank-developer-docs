@@ -68,9 +68,9 @@ After a timeout, network error or system error, confirm the original payment's o
 
 <AccordionGroup>
   <Accordion title="The result is unknown" icon="clock-rotate-left">
-    After a timeout, network error or system error, query [payment details](/api-reference/payout/get-payment-details) using a saved `txn_id` or `settlement_id`. You may also send the original `merchant_order_id`, but an order ID alone is not sufficient.
+    After a timeout, network error or system error, query [payment details](/api-reference/payout/get-payment-details) with the original `merchant_order_id`. You can also use a saved `txn_id` or `settlement_id`.
 
-    If you received neither identifier, locate the matching [account statement](/api-reference/accounts/get-account-statement) entry to recover its `txn_id`. If you cannot find a matching entry, contact support with the original order ID and response header `xxx-log-id`. Do not create a replacement payment while the original outcome is unknown.
+    If the lookup does not resolve the outcome, locate the matching entry in the [account statement](/api-reference/accounts/get-account-statement). If you cannot find a matching entry, contact support with the original order ID and response header `xxx-log-id`. Do not create a replacement payment while the original outcome is unknown.
   </Accordion>
   <Accordion title="The order ID is already reserved" icon="clone">
     Reserved order IDs are protected for 48 hours. Reusing one returns code `4001013` with message `merchant_order_id already exists`, not the original success response. Query the original payment instead.

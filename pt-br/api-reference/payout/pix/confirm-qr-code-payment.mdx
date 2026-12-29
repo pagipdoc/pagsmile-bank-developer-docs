@@ -85,9 +85,9 @@ Uma duplicidade retorna `4001013` com a mensagem `merchant_order_id already exis
 
 Se a confirmação tiver timeout ou retornar um erro do sistema, consulte o pagamento original antes de outro envio.
 
-A consulta de detalhes exige um `txn_id` ou `settlement_id` salvo; apenas o ID do pedido não é suficiente. Se você não recebeu o ID da transação, envie o `settlement_id` salvo na inicialização junto com o `merchant_order_id` original.
+Consulte os [detalhes do pagamento](/pt-br/api-reference/payout/get-payment-details) com o `merchant_order_id` original. Você também pode usar um `txn_id` salvo ou o `settlement_id` da inicialização.
 
-Sem nenhum desses identificadores, localize o pagamento original no [extrato da conta](/pt-br/api-reference/accounts/get-account-statement) ou contate o suporte com o ID do pedido original e `xxx-log-id`. Não envie um pagamento substituto enquanto o resultado permanecer desconhecido.
+Se a consulta não esclarecer o resultado, localize o pagamento original no [extrato da conta](/pt-br/api-reference/accounts/get-account-statement) ou contate o suporte com o ID do pedido original e `xxx-log-id`. Não envie um pagamento substituto enquanto o resultado permanecer desconhecido.
 
 Assine cada tentativa com novos `X-Nonce` e `X-Timestamp`. Informe o cabeçalho de resposta `xxx-log-id` ao entrar em contato com o suporte.
 

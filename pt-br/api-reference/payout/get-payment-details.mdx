@@ -1,14 +1,14 @@
 ---
 title: "Consultar detalhes do pagamento"
 sidebarTitle: "Detalhes do pagamento"
-description: "Localize um pagamento enviado pelo ID da transação ou de liquidação. Retorna participantes, quantia e status de exibição, com dados limitados para pedidos pendentes."
+description: "Localize um pagamento enviado pelo ID da transação, da liquidação ou do pedido do comerciante. Retorna participantes, quantia e status de exibição, com dados limitados para pedidos pendentes."
 openapi: "openapi/pt-br.json POST /v3/transfers/details"
-keywords: ["/v3/transfers/details", "detalhes do pagamento", "txn_id", "settlement_id", "conciliação"]
+keywords: ["/v3/transfers/details", "detalhes do pagamento", "txn_id", "settlement_id", "merchant_order_id", "conciliação"]
 ---
 
 import { PlaygroundSigner } from "/snippets/playground-signer.jsx";
 
-Consulte um pagamento existente e confira seus identificadores, participantes, quantia e status de exibição. Informe `txn_id` ou `settlement_id`; apenas o ID do pedido não atende ao requisito.
+Consulte um pagamento existente e confira seus identificadores, participantes, quantia e status de exibição. Você pode consultar por `txn_id`, `settlement_id` ou `merchant_order_id`.
 
 ## Antes de chamar
 
@@ -29,15 +29,23 @@ A conta-alvo deve ser a do pagador ou do recebedor da transação. A consulta de
 
 ## Escolher o identificador do pagamento
 
-Use `data.txn_id` da resposta de envio do pagamento. Nos fluxos Pix de duas etapas, use a resposta de [confirmação por chave](/pt-br/api-reference/payout/pix/confirm-pix-key-payment) ou de [confirmação por QR Code](/pt-br/api-reference/payout/pix/confirm-qr-code-payment).
+Envie somente o `merchant_order_id` original se você tiver o ID do pedido informado no envio do pagamento. Isso funciona mesmo se você tiver perdido a resposta do envio e não tiver recebido o `txn_id`.
+
+```json
+{
+  "merchant_order_id": "20261012000000_order001"
+}
+```
+
+Você também pode usar `data.txn_id` da resposta de envio do pagamento. Nos fluxos Pix de duas etapas, use a resposta de [confirmação por chave](/pt-br/api-reference/payout/pix/confirm-pix-key-payment) ou de [confirmação por QR Code](/pt-br/api-reference/payout/pix/confirm-qr-code-payment).
 
 Se você usar o [extrato da conta](/pt-br/api-reference/accounts/get-account-statement), localize o lançamento correspondente ao pagamento antes de copiar seu `txn_id`. Por padrão, o extrato mostra os registros mais recentes primeiro; o primeiro não é necessariamente o pagamento desejado.
 
-Você também pode consultar por `settlement_id`. Se ambos os identificadores estiverem preenchidos, `txn_id` tem prioridade. O endpoint não compara `settlement_id` nem tenta consultá-lo se a busca pela transação falhar.
+Você também pode consultar por `settlement_id`. Se enviar `txn_id` e `settlement_id`, `txn_id` tem prioridade. O endpoint não compara `settlement_id` nem tenta consultá-lo se a busca pela transação falhar.
 
 ## Pedidos pendentes e detalhes incompletos
 
-Quando a consulta pelo identificador não encontra uma transação, o `merchant_order_id` opcional pode identificar um pedido pendente correspondente. O endpoint retorna detalhes limitados com status `5` (PROCESSING) e origem `2` (API).
+Se o pedido original ainda estiver pendente e os detalhes completos da transação estiverem indisponíveis, um pedido correspondente da conta do pagador pode retornar dados limitados com status `5` (PROCESSING) e origem `2` (API).
 
 Essa resposta inclui os IDs da transação e do pedido, mas não os dados dos participantes nem a quantia. Consulte novamente com os mesmos identificadores; dados ausentes não significam conclusão.
 
@@ -77,8 +85,10 @@ Se você não conseguir determinar o resultado, contate o suporte com os identif
 
 ## Testar no Playground
 
+Substitua o valor de exemplo pelo ID original do pedido do seu pagamento no Sandbox antes de assinar a requisição.
+
 <Accordion title="Assinar uma requisição do Playground" icon="pen-nib">
-  <PlaygroundSigner lang="pt" method="POST" path="/v3/transfers/details" body={{ txn_id: "f94eeb41-39e6-4f65-bad7-11fa322739a8" }} />
+  <PlaygroundSigner lang="pt" method="POST" path="/v3/transfers/details" editable body={{ merchant_order_id: "20261012000000_order001" }} />
 </Accordion>
 
 ## Relacionados

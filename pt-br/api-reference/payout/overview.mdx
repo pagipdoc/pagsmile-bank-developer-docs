@@ -75,9 +75,9 @@ Trate timeout, perda da resposta ou resposta HTTP 5xx como um resultado de pagam
 
 Resultados de negócio em JSON, incluindo erros de sistema, retornam HTTP 200. Leia `code` e `message` do envelope; não confunda um código de erro de negócio com um status HTTP.
 
-Preserve os identificadores originais do pedido e do pagamento. Consulte o [status do pagamento](/pt-br/api-reference/payout/get-payment-status) original antes de considerar outro envio. Não crie um novo pagamento enquanto o resultado original for desconhecido.
+Preserve os identificadores originais do pedido e do pagamento. Consulte o pagamento original antes de considerar outro envio. Se você tiver apenas o `merchant_order_id` original, use [Consultar detalhes do pagamento](/pt-br/api-reference/payout/get-payment-details). Não crie um novo pagamento enquanto o resultado original for desconhecido.
 
-Use `data.txn_id` quando a resposta de envio o incluir. Se você usar o [extrato](/pt-br/api-reference/accounts/get-account-statement), selecione o lançamento correspondente ao pagamento, não o primeiro lançamento.
+Use `data.txn_id` da resposta de envio para consultar o [status do pagamento](/pt-br/api-reference/payout/get-payment-status). Se você usar o [extrato](/pt-br/api-reference/accounts/get-account-statement), selecione o lançamento correspondente ao pagamento, não o primeiro lançamento.
 
 Se você não conseguir identificar o pagamento original, entre em contato com o suporte antes de considerar outro envio.
 

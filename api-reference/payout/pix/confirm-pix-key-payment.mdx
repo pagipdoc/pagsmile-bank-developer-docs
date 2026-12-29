@@ -76,9 +76,9 @@ This response returns `payee` and `payer` as `null`, and `settlement_id` as an e
 
 If confirmation times out or returns a system error, query the original payment before submitting again.
 
-Use the saved `txn_id`, or an available `settlement_id`, to query [payment details](/api-reference/payout/get-payment-details).
+Query [payment details](/api-reference/payout/get-payment-details) with the original `merchant_order_id`, a saved `txn_id` or an available `settlement_id`.
 
-If the submission response was lost and you have neither identifier, find the matching [account statement entry](/api-reference/accounts/get-account-statement).
+If the lookup does not resolve the outcome, find the matching [account statement entry](/api-reference/accounts/get-account-statement).
 
 If you cannot find the matching statement entry, contact support with the original order ID, account, amount, request time and `xxx-log-id`.
 

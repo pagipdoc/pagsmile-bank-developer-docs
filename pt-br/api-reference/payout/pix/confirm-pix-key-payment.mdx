@@ -76,9 +76,9 @@ Esta resposta retorna `payee` e `payer` como `null`, e `settlement_id` como stri
 
 Se a confirmação terminar em timeout ou retornar um erro de sistema, consulte o pagamento original antes de enviá-lo novamente.
 
-Use o `txn_id` salvo ou um `settlement_id` disponível para consultar os [detalhes do pagamento](/pt-br/api-reference/payout/get-payment-details).
+Consulte os [detalhes do pagamento](/pt-br/api-reference/payout/get-payment-details) com o `merchant_order_id` original, um `txn_id` salvo ou um `settlement_id` disponível.
 
-Se a resposta de envio se perdeu e você não tem nenhum dos identificadores, localize o [lançamento correspondente no extrato](/pt-br/api-reference/accounts/get-account-statement).
+Se a consulta não esclarecer o resultado, localize o [lançamento correspondente no extrato](/pt-br/api-reference/accounts/get-account-statement).
 
 Se não conseguir localizar o lançamento correspondente no extrato, contate o suporte com o ID original do pedido, a conta, o valor, o horário da requisição e o `xxx-log-id`.
 

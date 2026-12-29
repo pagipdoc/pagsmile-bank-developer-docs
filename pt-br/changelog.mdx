@@ -7,6 +7,12 @@ rss: true
 
 Esta página lista as alterações da documentação, das mais recentes para as mais antigas. Cada entrada diz quem é afetado e se você precisa mudar a sua integração. As correções do pacote original de documentos estão listadas campo a campo em [Correções do documento de origem](/pt-br/source-corrections).
 
+<Update label="2026-12-29" tags={["Novos recursos"]}>
+  ## Consultar detalhes de um pagamento de saída pelo ID do pedido
+
+  Envie somente o `merchant_order_id` original para `POST /v3/transfers/details`. Use essa consulta se você não recebeu o ID da transação. As requisições com `txn_id` ou `settlement_id` continuam funcionando. [Consultar detalhes do pagamento](/pt-br/api-reference/payout/get-payment-details#escolher-o-identificador-do-pagamento)
+</Update>
+
 <Update label="2026-12-03" tags={["Novos recursos"]}>
   ## VA Marketplace e KYC de pessoas vinculadas a CNPJ
 

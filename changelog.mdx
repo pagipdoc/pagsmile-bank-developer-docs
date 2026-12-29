@@ -7,6 +7,12 @@ rss: true
 
 This page lists documentation changes, newest first. Each entry says who is affected and whether you need to change your integration. Corrections to the original document package are listed field by field in [Source document corrections](/source-corrections).
 
+<Update label="2026-12-29" tags={["New features"]}>
+  ## Look up outgoing payment details by merchant order ID
+
+  Send the original `merchant_order_id` on its own to `POST /v3/transfers/details`. Use this lookup if you did not receive a transaction ID. Requests using `txn_id` or `settlement_id` continue to work. [Get payment details](/api-reference/payout/get-payment-details#choose-the-payment-identifier)
+</Update>
+
 <Update label="2026-12-03" tags={["New features"]}>
   ## Marketplace VA and CNPJ officer verification
 

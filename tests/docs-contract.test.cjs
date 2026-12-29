@@ -112,6 +112,20 @@ test("managed-account requests advertise the correct verification modes for PA a
   }
 });
 
+test("outgoing payment details accepts a merchant order ID as the only identifier", () => {
+  for (const { spec, specFile } of locales) {
+    const schema = spec.components.schemas.GetPaymentDetailsRequest;
+    assert.deepEqual(schema.anyOf.map((variant) => variant.required), [
+      ["txn_id"], ["settlement_id"], ["merchant_order_id"],
+    ], specFile);
+    const operation = spec.paths["/v3/transfers/details"].post;
+    const { byMerchantOrderId } = operation.requestBody.content["application/json"].examples;
+    assert.deepEqual(byMerchantOrderId.value, {
+      merchant_order_id: schema.properties.merchant_order_id.example,
+    }, specFile);
+  }
+});
+
 test("public OpenAPI references resolve inside their own file", () => {
   for (const { spec, specFile } of locales) {
     visit(spec, (value) => {
